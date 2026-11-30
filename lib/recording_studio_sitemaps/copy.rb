@@ -12,7 +12,7 @@ module RecordingStudioSitemaps
   # title/info/link_label) stay main's English string literals. Public Admin
   # helpers (`last_build_line`, unit labels, and the rest) and Exclusions
   # reasons stay English literals. `last_build_value` is a number, or
-  # `No sitemap`. Controllers
+  # `-` before the first build. Controllers
   # call `Copy.t` for flashes.
   module Copy
     PREFIX = "recording_studio.sitemaps"

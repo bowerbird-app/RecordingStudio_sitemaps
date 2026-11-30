@@ -4,7 +4,7 @@
 
 Install Sitemaps `0.13.1`. No Sitemaps migration. No new gem.
 
-Admin Last build is a whole number. `Admin.last_build_value` returns an Integer — minutes when the newest write is under an hour, hours when it is under a day, otherwise days — or the string `No sitemap` before the first build. The number is floored, so a write under a minute is 0. The unit is `Admin.last_build_metadata[:unit_label]` (`minute` / `minutes`, `hour` / `hours`, `day` / `days`). Admin shows that label as a tooltip on the number. The section subtitle includes the same unit and the absolute time (`3 hours ago, at 21 Aug 2026, 15:30`). A failed build still says `Last build failed`.
+Admin Last build is a whole number. `Admin.last_build_value` returns an Integer — minutes when the newest write is under an hour, hours when it is under a day, otherwise days — or `-` before the first build. The number is floored, so a write under a minute is 0. The unit is `Admin.last_build_metadata[:unit_label]` (`minute` / `minutes`, `hour` / `hours`, `day` / `days`). Admin shows that label as a tooltip on the number. The section subtitle includes the same unit and the absolute time (`3 hours ago, at 21 Aug 2026, 15:30`). A failed build still says `Last build failed`.
 
 ## 0.13.0
 

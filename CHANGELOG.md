@@ -10,10 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.13.1] - 2026-11-30
 
 ### Changed
-- Admin Last build is a whole number of minutes (under an hour), hours (under a day), or days. The number is floored. Under a minute it is 0. The unit is `metadata[:unit_label]` (`minute`, `hour`, or `day`, plural otherwise), which Admin shows as a tooltip on the number. The section subtitle includes that unit and the absolute time (`3 hours ago, at 21 Aug 2026, 15:30`). A failed build still says `Last build failed`. Before the first build the value is `No sitemap` and there is no unit label.
+- Admin Last build is a whole number of minutes (under an hour), hours (under a day), or days. The number is floored. Under a minute it is 0. The unit is `metadata[:unit_label]` (`minute`, `hour`, or `day`, plural otherwise), which Admin shows as a tooltip on the number. The section subtitle includes that unit and the absolute time (`3 hours ago, at 21 Aug 2026, 15:30`). A failed build still says `Last build failed`. Before the first build the value is `-` and there is no unit label.
 
 ### Upgrade notes
-- Bump to `0.13.1`. No Sitemaps migration. `Admin.last_build_value` is an Integer, or the string `No sitemap` when nothing has been written. Read the unit from `Admin.last_build_metadata` (`:unit_label`). The section subtitle includes that unit and the absolute time. See `UPGRADING.md`.
+- Bump to `0.13.1`. No Sitemaps migration. `Admin.last_build_value` is an Integer, or `-` when nothing has been written. Read the unit from `Admin.last_build_metadata` (`:unit_label`). The section subtitle includes that unit and the absolute time. See `UPGRADING.md`.
 
 ## [0.13.0] - 2026-11-19
 

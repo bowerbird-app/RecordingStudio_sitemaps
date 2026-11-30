@@ -8,7 +8,7 @@ Install Sitemaps `0.13.1`. No Sitemaps migration. No new gem.
 
 ### Host app
 
-1. `Admin.last_build_value` is an Integer (minutes, hours, or days, floored) or `No sitemap`. The unit is `Admin.last_build_metadata[:unit_label]`.
+1. `Admin.last_build_value` is an Integer (minutes, hours, or days, floored) or `-`. The unit is `Admin.last_build_metadata[:unit_label]`.
 2. The Sitemaps section subtitle is `3 hours ago, at 21 Aug 2026, 15:30`, or `Last build failed 3 hours ago, at 21 Aug 2026, 15:30`.
 3. English hosts need no locale change.
 

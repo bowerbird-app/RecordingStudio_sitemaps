@@ -7,7 +7,7 @@ module RecordingStudioSitemaps
     # section subtitle.
     module LastBuild
       AGE = "sitemaps.last_build_age"
-      EMPTY = "No sitemap"
+      EMPTY = "-"
       MINUTE = 60
       HOUR = 60 * MINUTE
       DAY = 24 * HOUR

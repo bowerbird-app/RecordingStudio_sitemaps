@@ -48,7 +48,7 @@ class AdminTest < Minitest::Test
 
   def test_last_build_value_without_metrics
     stub_last_build_age(nil) do
-      assert_equal "No sitemap", RecordingStudioSitemaps::Admin.last_build_value
+      assert_equal "-", RecordingStudioSitemaps::Admin.last_build_value
       assert_equal({}, RecordingStudioSitemaps::Admin.last_build_metadata)
     end
   end
@@ -98,7 +98,7 @@ class AdminTest < Minitest::Test
       widget = RecordingStudioSitemaps::Admin.last_build_widget.resolve(FakeContext.new)
     end
 
-    assert_equal "No sitemap", widget.value
+    assert_equal "-", widget.value
     refute widget.metadata.key?(:unit_label)
   end
 
