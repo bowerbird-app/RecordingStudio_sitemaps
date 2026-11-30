@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-11-30
+
+### Changed
+- Admin Last build is a whole number of minutes (under an hour), hours (under a day), or days. The number is floored. Under a minute it is 0. The unit is `metadata[:unit_label]` (`minute`, `hour`, or `day`, plural otherwise), which Admin shows as a tooltip on the number. The section subtitle includes that unit and the absolute time (`3 hours ago, at 21 Aug 2026, 15:30`). A failed build still says `Last build failed`. Before the first build the value is `No sitemap` and there is no unit label.
+
+### Upgrade notes
+- Bump to `0.13.1`. No Sitemaps migration. `Admin.last_build_value` is an Integer, or the string `No sitemap` when nothing has been written. Read the unit from `Admin.last_build_metadata` (`:unit_label`). The section subtitle includes that unit and the absolute time. See `UPGRADING.md`.
+
 ## [0.13.0] - 2026-11-19
 
 ### Changed
@@ -284,7 +292,8 @@ First product release of Recording Studio Sitemaps. A public `/sitemap.xml` of P
 - Include `RecordingStudio::UsesDefaultLayout` (or set `layout "recording_studio/default_layout"`) for authenticated screens
 - Do not expect `/sitemap.xml`, Admin, generation logs, or Publishable wiring from this version
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.11.0...v0.11.1

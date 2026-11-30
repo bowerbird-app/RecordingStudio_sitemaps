@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.13.1
+
+Install Sitemaps `0.13.1`. No Sitemaps migration. No new gem.
+
+Admin Last build is a whole number. `Admin.last_build_value` returns an Integer — minutes when the newest write is under an hour, hours when it is under a day, otherwise days — or the string `No sitemap` before the first build. The number is floored, so a write under a minute is 0. The unit is `Admin.last_build_metadata[:unit_label]` (`minute` / `minutes`, `hour` / `hours`, `day` / `days`). Admin shows that label as a tooltip on the number. The section subtitle includes the same unit and the absolute time (`3 hours ago, at 21 Aug 2026, 15:30`). A failed build still says `Last build failed`.
+
 ## 0.13.0
 
 Install Sitemaps `0.13.0`. No Sitemaps migration. Gemspec runtime floors are unchanged. Development and dummy Gemfiles pin Recording Studio `~> 7.8` (`v7.8.0`), Flatpack `~> 0.2` (`v0.2.0`), Accessible `~> 0.58` (`v0.58.0`), Admin `~> 2.20` (`v2.20.0`), API `~> 1.21` (`v1.21.2`), Icons `~> 0.5` (`v0.5.0`), Logs `~> 0.9` (`v0.9.0`), Metrics `~> 0.10` (`v0.10.0`), Moveable `~> 6.1` (`v6.1.0`), Publishable `~> 1.5` (`v1.5.0`), and Trashable `~> 1.3` (`v1.3.0`). The dummy also pins Cache `~> 0.8` (`v0.8.0`) and Root Switchable `~> 0.17` (`v0.17.0`).

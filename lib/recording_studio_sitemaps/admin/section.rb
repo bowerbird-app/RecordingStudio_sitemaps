@@ -20,8 +20,8 @@ module RecordingStudioSitemaps
            style: :primary
 
       # Admin only enables screens that a section link resolves to. Keep this
-      # path for Build history, but hide it on the section so last-built stays
-      # in the subtitle and Index size remains the open control.
+      # path for Build history, but hide it on the section so the last-build
+      # line stays in the subtitle and Index size remains the open control.
       link :build_history,
            text: "Build history",
            url: ->(context) { context.admin_screen_path(SCREEN_BUILD_HISTORY) },
