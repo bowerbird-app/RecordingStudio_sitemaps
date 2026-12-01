@@ -34,14 +34,19 @@ module RecordingStudioSitemaps
         LastBuild.value(context)
       end
 
+      def last_build_metadata(context = nil)
+        LastBuild.metadata(context)
+      end
+
       def last_build_line
         log = GenerationLog.latest
         return "No sitemap written yet" if log.blank?
 
         stamp = build_when(log)
-        return "Last built #{stamp}" if log.success?
+        age = LastBuild.ago(Time.current - log.built_at)
+        return "Last build failed #{age}, at #{stamp}" unless log.success?
 
-        "Last build failed #{stamp}"
+        "#{age}, at #{stamp}"
       end
 
       def build_history_screen?(context)

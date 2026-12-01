@@ -153,9 +153,9 @@ end
 
 ## Admin
 
-The Sitemaps section is five cards in a four-column row (the fifth wraps), then Open sitemap / Rebuild. Rebuild is a POST. The subtitle is the last rebuild (`Last built 22 Aug 2026, 02:19` — same date language as the history table).
+The Sitemaps section is five cards in a four-column row (the fifth wraps), then Open sitemap / Rebuild. Rebuild is a POST. The subtitle is how long ago the newest write was, plus the absolute time (`3 hours ago, at 22 Aug 2026, 02:19`, or `Last build failed 3 hours ago, at 22 Aug 2026, 02:19`). The date language matches the history table.
 
-- **Last build** — how long ago the newest write was, from `RecordingStudioMetrics` `sitemaps.last_build_age` (seconds since `GenerationLog.built_at`, shown as time ago in words). The card is a link to **Build history**
+- **Last build** — a whole number of minutes (under an hour), hours (under a day), or days, floored, from `RecordingStudioMetrics` `sitemaps.last_build_age` (seconds since `GenerationLog.built_at`). Under a minute the number is 0. The unit is a tooltip on the number (`metadata[:unit_label]`) and is repeated in the section subtitle, because the tooltip is the only place Admin prints the unit. Before the first build the value is `-`. The card is a link to **Build history**
 - **Index size** — how many pages made the sitemap each rebuild, from the last 30 days of generation logs. The card is a link to **Build history** (`context.admin_screen_path("build_history")`)
 - **Coverage** — entries that passed filters, over entries sources offered, as a progress bar
 - **In the sitemap** — each accepted entry, with its title and type
@@ -244,7 +244,7 @@ with Draft off to load a new pack. See
 
 Rebuild flashes use Rails I18n under `recording_studio.sitemaps.flashes.*`. English ships only in `config/locales/en.yml` — call sites do not pass English `default:`. Rails engines load `config/locales` automatically (no extra `i18n.load_path` initializer). Hosts override by adding the same keys under `recording_studio.sitemaps` in their own `config/locales`; a host’s translations take precedence over the engine’s. This gem does not depend on `recording_studio_internationalization`, and it never shipped a top-level `recording_studio_sitemaps.*` locale namespace.
 
-Admin DSL values (titles, link text, chart titles, column titles, subtitles, widget title/info/link_label) stay main’s English string literals. Public Admin helpers (`last_build_line`, `last_build_value`, `coverage_info`, `findable_items`, `missing_items`, `index_size_series`), `Exclusions` reason strings, and Admin table cell values (`Ok` / `Failed`) stay English literals. Failed writes store `Failed` and log the exception server-side. Generator CLI text and developer-facing messages stay English. See `UPGRADING.md`.
+Admin DSL values (titles, link text, chart titles, column titles, subtitles, widget title/info/link_label) stay main’s English string literals. `Admin.last_build_value` is a whole number, or `-` before the first build. `last_build_line`, `last_build_metadata` unit labels, `coverage_info`, `findable_items`, `missing_items`, `index_size_series`, `Exclusions` reason strings, and Admin table cell values (`Ok` / `Failed`) stay English literals. Failed writes store `Failed` and log the exception server-side. Generator CLI text and developer-facing messages stay English. See `UPGRADING.md`.
 
 ## Out of scope
 

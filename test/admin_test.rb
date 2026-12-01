@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "active_support/testing/time_helpers"
 
 class AdminTest < Minitest::Test
+  include ActiveSupport::Testing::TimeHelpers
+
   FakeLog = Struct.new(:built_at, :status, :url_count, :error_message, keyword_init: true) do
     def success?
       status == "success"
@@ -45,21 +48,35 @@ class AdminTest < Minitest::Test
 
   def test_last_build_value_without_metrics
     stub_last_build_age(nil) do
-      assert_equal "No sitemap written yet", RecordingStudioSitemaps::Admin.last_build_value
+      assert_equal "-", RecordingStudioSitemaps::Admin.last_build_value
+      assert_equal({}, RecordingStudioSitemaps::Admin.last_build_metadata)
     end
   end
 
-  def test_last_build_value_is_time_ago_in_words
-    stub_last_build_age(3.hours.to_i) do
-      assert_equal "3 hours ago", RecordingStudioSitemaps::Admin.last_build_value
-    end
+  def test_last_build_value_is_a_floored_number_with_a_unit
+    {
+      0 => [0, "minutes"],
+      59 => [0, "minutes"],
+      60 => [1, "minute"],
+      61 => [1, "minute"],
+      (3.hours + 59.minutes).to_i => [3, "hours"],
+      1.hour.to_i => [1, "hour"],
+      23.hours.to_i => [23, "hours"],
+      1.day.to_i => [1, "day"],
+      (2.days + 3.hours).to_i => [2, "days"],
+      (40.days + 13.hours).to_i => [40, "days"]
+    }.each do |seconds, (count, unit)|
+      stub_last_build_age(seconds) do
+        value = RecordingStudioSitemaps::Admin.last_build_value
 
-    stub_last_build_age(60) do
-      assert_equal "1 minute ago", RecordingStudioSitemaps::Admin.last_build_value
+        assert_equal count, value
+        assert_instance_of Integer, value
+        assert_equal({ unit_label: unit }, RecordingStudioSitemaps::Admin.last_build_metadata)
+      end
     end
   end
 
-  def test_last_build_widget_shows_time_ago_and_links_to_history
+  def test_last_build_widget_shows_a_number_unit_and_history_link
     widget = nil
     stub_last_build_age(3.hours.to_i) do
       widget = RecordingStudioSitemaps::Admin.last_build_widget.resolve(FakeContext.new)
@@ -70,8 +87,19 @@ class AdminTest < Minitest::Test
     assert_equal RecordingStudioSitemaps::Admin::WIDGET_LAST_BUILD, widget.key
     assert_equal "Build history", widget.link_label
     assert_equal "/admin/screens/build_history", widget.link_to
-    assert_equal "3 hours ago", widget.value
+    assert_equal 3, widget.value
+    assert_equal({ unit_label: "hours" }, widget.metadata)
     assert_nil widget.items
+  end
+
+  def test_last_build_widget_without_a_build_has_no_unit_label
+    widget = nil
+    stub_last_build_age(nil) do
+      widget = RecordingStudioSitemaps::Admin.last_build_widget.resolve(FakeContext.new)
+    end
+
+    assert_equal "-", widget.value
+    refute widget.metadata.key?(:unit_label)
   end
 
   def test_last_build_line_without_log
@@ -82,13 +110,43 @@ class AdminTest < Minitest::Test
 
   def test_last_build_line_with_success_and_failure
     built_at = Time.utc(2026, 8, 21, 15, 30, 0)
+    success = FakeLog.new(built_at: built_at, status: "success")
+    failure = FakeLog.new(built_at: built_at, status: "error")
 
-    RecordingStudioSitemaps::GenerationLog.stub(:latest, FakeLog.new(built_at: built_at, status: "success")) do
-      assert_equal "Last built 21 Aug 2026, 15:30", RecordingStudioSitemaps::Admin.last_build_line
+    travel_to Time.utc(2026, 8, 21, 15, 30, 30) do
+      RecordingStudioSitemaps::GenerationLog.stub(:latest, success) do
+        assert_equal "0 minutes ago, at 21 Aug 2026, 15:30", RecordingStudioSitemaps::Admin.last_build_line
+      end
     end
 
-    RecordingStudioSitemaps::GenerationLog.stub(:latest, FakeLog.new(built_at: built_at, status: "error")) do
-      assert_equal "Last build failed 21 Aug 2026, 15:30", RecordingStudioSitemaps::Admin.last_build_line
+    travel_to Time.utc(2026, 8, 21, 16, 31, 0) do
+      RecordingStudioSitemaps::GenerationLog.stub(:latest, success) do
+        assert_equal "1 hour ago, at 21 Aug 2026, 15:30", RecordingStudioSitemaps::Admin.last_build_line
+      end
+    end
+
+    travel_to Time.utc(2026, 8, 21, 18, 30, 0) do
+      RecordingStudioSitemaps::GenerationLog.stub(:latest, success) do
+        assert_equal "3 hours ago, at 21 Aug 2026, 15:30", RecordingStudioSitemaps::Admin.last_build_line
+      end
+
+      RecordingStudioSitemaps::GenerationLog.stub(:latest, failure) do
+        line = RecordingStudioSitemaps::Admin.last_build_line
+
+        assert_equal "Last build failed 3 hours ago, at 21 Aug 2026, 15:30", line
+      end
+    end
+
+    travel_to Time.utc(2026, 8, 23, 18, 30, 0) do
+      RecordingStudioSitemaps::GenerationLog.stub(:latest, success) do
+        assert_equal "2 days ago, at 21 Aug 2026, 15:30", RecordingStudioSitemaps::Admin.last_build_line
+      end
+
+      RecordingStudioSitemaps::GenerationLog.stub(:latest, failure) do
+        line = RecordingStudioSitemaps::Admin.last_build_line
+
+        assert_equal "Last build failed 2 days ago, at 21 Aug 2026, 15:30", line
+      end
     end
   end
 
@@ -340,14 +398,16 @@ class AdminTest < Minitest::Test
     assert_equal "/admin/screens/build_history", history.resolve(screen_context).url
 
     built_at = Time.utc(2026, 8, 21, 15, 30, 0)
-    RecordingStudioSitemaps::GenerationLog.stub(:latest, FakeLog.new(built_at: built_at, status: "success")) do
-      subtitle = RecordingStudioSitemaps::Admin::Section.evaluate(
-        RecordingStudioSitemaps::Admin::Section.subtitle,
-        FakeContext.new
-      )
+    travel_to Time.utc(2026, 8, 21, 18, 30, 0) do
+      RecordingStudioSitemaps::GenerationLog.stub(:latest, FakeLog.new(built_at: built_at, status: "success")) do
+        subtitle = RecordingStudioSitemaps::Admin::Section.evaluate(
+          RecordingStudioSitemaps::Admin::Section.subtitle,
+          FakeContext.new
+        )
 
-      assert_equal "Last built 21 Aug 2026, 15:30", subtitle
-      assert_equal "Last built 21 Aug 2026, 15:30", RecordingStudioSitemaps::Admin.last_build_line
+        assert_equal "3 hours ago, at 21 Aug 2026, 15:30", subtitle
+        assert_equal "3 hours ago, at 21 Aug 2026, 15:30", RecordingStudioSitemaps::Admin.last_build_line
+      end
     end
   end
 

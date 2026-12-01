@@ -82,6 +82,7 @@ module RecordingStudioSitemaps
       hide_change
       hide_period
       value { |context| RecordingStudioSitemaps::Admin.last_build_value(context) }
+      metadata { |context| RecordingStudioSitemaps::Admin.last_build_metadata(context) }
       link_label "Build history"
       link_to { |context| context.admin_screen_path("build_history") }
     end
