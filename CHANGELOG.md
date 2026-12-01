@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-01
+
+### Security
+- Development and dummy lockfiles update puma to `8.1.4` (`GHSA-4v6q-hvv7-49h9` memory exhaustion on SSL connections, `GHSA-rhww-p99c-hgj9` JRuby header path/query bypass; both fixed in `8.1.2`) and websocket-driver to `0.9.1` (`GHSA-pf93-24xc-xgxc` crafted client message corruption and denial of service). websocket-driver `0.9.1` requires websocket-extensions `0.3.0`.
+- The dummy lockfile updates net-ssh to `7.3.10` (`GHSA-hjwv-j52r-xcg7` revoked known_hosts keys treated as valid, fixed in `7.3.9`; `GHSA-qcf4-j55x-72hv` HTTPS proxy TLS verification off by default, fixed in `7.3.10`). Kamal pins net-ssh `~> 7.3`, and the root lockfile does not include net-ssh.
+- The dummy lockfile updates Brakeman to `8.1.1`. `bin/brakeman` passes `--ensure-latest`, and `8.1.0` exited 5 because `8.1.1` was current. Brakeman `8.1.1` then warns that Ruby `3.3.12` is in the vulnerable range for the 18 Nov 2026 regexp and string flaws (Brakeman cites `CVE-2026-132825`). Root and dummy `.ruby-version` are now `3.3.14`, the patched 3.3 release. After that pin the scan reports no warnings.
+
+### Upgrade notes
+- Bump to `0.13.1`. No Sitemaps migration. Gemspec runtime floors stay `>= 3.3.0` and the other floors are unchanged. Development and dummy Ruby pins move to `3.3.14`. These gem updates are development and dummy lockfiles. A host lockfile that still resolves puma `8.1.1`, net-ssh `7.3.8`, or websocket-driver `0.8.2`, or a host still on Ruby `3.3.13` or older, should take the patched versions. See `UPGRADING.md`.
+
 ## [0.13.0] - 2026-11-19
 
 ### Changed
@@ -284,7 +294,8 @@ First product release of Recording Studio Sitemaps. A public `/sitemap.xml` of P
 - Include `RecordingStudio::UsesDefaultLayout` (or set `layout "recording_studio/default_layout"`) for authenticated screens
 - Do not expect `/sitemap.xml`, Admin, generation logs, or Publishable wiring from this version
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.11.0...v0.11.1

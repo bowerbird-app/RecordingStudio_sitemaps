@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.13.1
+
+Install Sitemaps `0.13.1`. No Sitemaps migration. Gemspec runtime floors are unchanged.
+
+### Host app
+
+1. No Sitemaps migration and no Recording Studio kit pin change.
+2. This release only updates development and dummy lockfiles: puma `8.1.4`, websocket-driver `0.9.1` (websocket-extensions `0.3.0`), dummy net-ssh `7.3.10`, and dummy Brakeman `8.1.1`. Root and dummy `.ruby-version` are `3.3.14`.
+3. A host that still resolves puma `8.1.1`, net-ssh `7.3.8`, or websocket-driver `0.8.2` should update those gems in its own lockfile. A host still on Ruby `3.3.13` or older should move to `3.3.14` or another patched release (`3.4.13`, `4.0.10`).
+
 ## 0.13.0
 
 Install Sitemaps `0.13.0`. No Sitemaps migration. Gemspec runtime floors are unchanged.
