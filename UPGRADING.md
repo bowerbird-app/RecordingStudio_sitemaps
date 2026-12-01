@@ -1,10 +1,16 @@
 # Upgrading
 
-## 0.13.1
+## 0.13.2
 
-Install Sitemaps `0.13.1`. No Sitemaps migration. No new gem.
+Install Sitemaps `0.13.2`. No Sitemaps migration. No new gem.
 
 Admin Last build is a whole number. `Admin.last_build_value` returns an Integer — minutes when the newest write is under an hour, hours when it is under a day, otherwise days — or `-` before the first build. The number is floored, so a write under a minute is 0. The unit is `Admin.last_build_metadata[:unit_label]` (`minute` / `minutes`, `hour` / `hours`, `day` / `days`). Admin shows that label as a tooltip on the number. The section subtitle includes the same unit and the absolute time (`3 hours ago, at 21 Aug 2026, 15:30`). A failed build still says `Last build failed`.
+
+## 0.13.1
+
+Install Sitemaps `0.13.1`. No Sitemaps migration. Gemspec runtime floors are unchanged.
+
+Development and dummy lockfiles move puma to `8.1.4` and websocket-driver to `0.9.1` (websocket-extensions `0.3.0`). The dummy lockfile moves net-ssh to `7.3.10` and Brakeman to `8.1.1`. The root lockfile does not include net-ssh or Brakeman. Root and dummy `.ruby-version` move to `3.3.14` for the 18 Nov 2026 regexp and string fixes. This gem does not depend on puma, net-ssh, or websocket-driver, and the gemspec Ruby floor stays `>= 3.3.0`. Update a host lockfile or Ruby pin that still resolves the old versions.
 
 ## 0.13.0
 
