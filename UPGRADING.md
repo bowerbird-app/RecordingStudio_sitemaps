@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.13.1
+
+Install Sitemaps `0.13.1`. No Sitemaps migration. Gemspec runtime floors are unchanged.
+
+Development and dummy lockfiles move puma to `8.1.4` and websocket-driver to `0.9.1` (websocket-extensions `0.3.0`). The dummy lockfile moves net-ssh to `7.3.10` and Brakeman to `8.1.1`. The root lockfile does not include net-ssh or Brakeman. Root and dummy `.ruby-version` move to `3.3.14` for the 18 Nov 2026 regexp and string fixes. This gem does not depend on puma, net-ssh, or websocket-driver, and the gemspec Ruby floor stays `>= 3.3.0`. Update a host lockfile or Ruby pin that still resolves the old versions.
+
 ## 0.13.0
 
 Install Sitemaps `0.13.0`. No Sitemaps migration. Gemspec runtime floors are unchanged. Development and dummy Gemfiles pin Recording Studio `~> 7.8` (`v7.8.0`), Flatpack `~> 0.2` (`v0.2.0`), Accessible `~> 0.58` (`v0.58.0`), Admin `~> 2.20` (`v2.20.0`), API `~> 1.21` (`v1.21.2`), Icons `~> 0.5` (`v0.5.0`), Logs `~> 0.9` (`v0.9.0`), Metrics `~> 0.10` (`v0.10.0`), Moveable `~> 6.1` (`v6.1.0`), Publishable `~> 1.5` (`v1.5.0`), and Trashable `~> 1.3` (`v1.3.0`). The dummy also pins Cache `~> 0.8` (`v0.8.0`) and Root Switchable `~> 0.17` (`v0.17.0`).
