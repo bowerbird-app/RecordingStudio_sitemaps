@@ -27,7 +27,7 @@ module RecordingStudioSitemaps
 
     def log_error(error)
       Log.error(
-        "[recording_studio_sitemaps] sitemap rebuild failed: #{error.class}: #{error.message}\n" \
+        "[recording_studio_sitemaps] sitemap write failed: #{error.class}: #{error.message}\n" \
         "#{Array(error.backtrace).first(20).join("\n")}"
       )
     end

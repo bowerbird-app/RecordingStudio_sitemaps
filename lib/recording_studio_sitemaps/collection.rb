@@ -19,10 +19,6 @@ module RecordingStudioSitemaps
         new.each_decision(&)
       end
 
-      def decision_for(entry)
-        new.decision_for(entry)
-      end
-
       def decisions
         each_decision.to_a
       end

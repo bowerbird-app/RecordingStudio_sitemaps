@@ -54,7 +54,7 @@ module RecordingStudioSitemaps
       end
 
       def entry_for(recordable, recording, child_recording)
-        loc = loc_for(recordable, child_recording)
+        loc = loc_for(recordable)
         return if loc.blank?
 
         Entry.new(
@@ -66,15 +66,8 @@ module RecordingStudioSitemaps
         )
       end
 
-      def loc_for(recordable, child_recording)
-        loc_from_child(recordable, child_recording, child_recording.try(:recordable)) ||
-          AbsoluteUrl.call(recordable.try(:indexable_url))
-      end
-
-      def loc_from_child(recordable, child_recording, publishable)
-        raw = publishable.try(:canonical_url).presence
-        raw ||= routed_path(child_recording, publishable, recordable)
-        AbsoluteUrl.call(raw)
+      def loc_for(recordable)
+        AbsoluteUrl.call(recordable.try(:indexable_url))
       end
 
       def lastmod_for(recordable, child_recording)
@@ -118,16 +111,6 @@ module RecordingStudioSitemaps
         return unless RecordingStudio.respond_to?(:recordable_type_label)
 
         RecordingStudio.recordable_type_label(recordable)
-      end
-
-      def routed_path(child_recording, publishable, recordable)
-        return if child_recording.blank? || !defined?(RecordingStudioPublishable::Routing)
-
-        RecordingStudioPublishable::Routing.path_for(
-          publishable_recording: child_recording,
-          publishable: publishable,
-          parent_recordable_type: recordable&.class&.name
-        )
       end
     end
   end

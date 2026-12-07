@@ -8,7 +8,7 @@ This gem owns the XML list, the build log, and the Admin view of that list. It d
 
 The engine registers one source, `:publishable`. It asks each recordable type that responds to `.indexable` for rows, in batches, and turns each row into an entry. Hosts that only use Publishable keep the same sitemap with no setup. A host or gem can unregister `:publishable` and replace it.
 
-- `loc` is the canonical override when set, otherwise the public URL, joined onto `public_base_url` when it is only a path
+- `loc` is `AbsoluteUrl.call(recordable.indexable_url)`. A path is joined onto `public_base_url`. An already-absolute URL is left as-is.
 - `lastmod` is the publish time
 - `changefreq` and `priority` are written only when a source sets them. The Publishable source does not.
 
@@ -70,7 +70,7 @@ Sitemap rows are not recordings. They are derived and can be rebuilt. Each rebui
 
 ## Domain action
 
-`RecordingStudioSitemaps.rebuild!(source:)` is the full write path. The Admin Rebuild POST and the operations API rebuild call it. Publish and unpublish patch one loc on the last successful urlset instead. Admin Rebuild is POST-only with CSRF.
+`RecordingStudioSitemaps.rebuild!(source:)` walks every source and writes a new log. The Admin Rebuild POST and the operations API rebuild call it. Publish and unpublish patch one loc on the last successful closed urlset, or call `rebuild!` when there is no patchable log. Extra registered sources and other pages' `lastmod` refresh only on `rebuild!`. Admin Rebuild is POST-only with CSRF. Each publish writes a generation-log row. Pruning old rows is a possible follow-up; this gem does not prune. A failed patch shows `Failed` in Admin; `/sitemap.xml` keeps serving the last successful blob.
 
 ```ruby
 RecordingStudioSitemaps.rebuild!(source: :admin)

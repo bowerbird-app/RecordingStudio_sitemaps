@@ -3,14 +3,21 @@
 require "cgi"
 
 module RecordingStudioSitemaps
-  # The last successful generation log stores one urlset blob. Publish patches
-  # a single loc in that blob instead of walking every source again.
   class StoredUrlset
     URLSET_CLOSE = "</urlset>"
 
+    def self.patchable?(xml)
+      text = xml.to_s
+      text.include?("<?xml") &&
+        text.include?("<urlset") &&
+        text.include?("http://www.sitemaps.org/schemas/sitemap/0.9") &&
+        text.include?(URLSET_CLOSE)
+    end
+
     def initialize(xml)
+      raise ArgumentError, "not a closed urlset" unless self.class.patchable?(xml)
+
       @xml = xml.to_s
-      @xml = XmlBuilder.build([]) unless urlset?
     end
 
     def upsert(entry, also_remove: [])
@@ -43,10 +50,6 @@ module RecordingStudioSitemaps
     end
 
     private
-
-    def urlset?
-      @xml.include?("<urlset") && @xml.include?(URLSET_CLOSE)
-    end
 
     def insert(fragment)
       @xml.sub!(URLSET_CLOSE, "#{fragment}#{URLSET_CLOSE}")

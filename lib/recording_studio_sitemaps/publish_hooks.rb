@@ -19,6 +19,12 @@ module RecordingStudioSitemaps
         return unless publishable_event?(event)
 
         Services::Patch.call(event: event)
+      rescue StandardError => e
+        begin
+          GenerationWriter.error(source: Services::Patch::SOURCE, error: e)
+        rescue StandardError
+          nil
+        end
       end
 
       def publishable_event?(event)

@@ -31,19 +31,16 @@ module RecordingStudioSitemaps
       end
 
       def child_scope(parent_ids)
-        scope = recording_model.where(parent_recording_id: parent_ids, recordable_type: CHILD_TYPE)
-        scope = kept(scope) if trashed_column?(recording_model)
+        scope = kept_scope(recording_model).where(parent_recording_id: parent_ids, recordable_type: CHILD_TYPE)
         scope.respond_to?(:includes) ? scope.includes(:recordable) : scope
       end
 
       def kept_recordings(model, type_name, ids)
-        scope = model.where(recordable_type: type_name, recordable_id: ids)
-        scope = kept(scope) if trashed_column?(model)
-        scope.order(:created_at, :id)
+        kept_scope(model).where(recordable_type: type_name, recordable_id: ids).order(:created_at, :id)
       end
 
-      def kept(scope)
-        scope.where(trashed_at: nil)
+      def kept_scope(model)
+        model.respond_to?(:kept) ? model.kept : model
       end
 
       def recording_model
@@ -51,10 +48,6 @@ module RecordingStudioSitemaps
 
         model = RecordingStudio::Recording
         model if model.respond_to?(:where)
-      end
-
-      def trashed_column?(model)
-        model.respond_to?(:column_names) && model.column_names.include?("trashed_at")
       end
     end
   end

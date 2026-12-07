@@ -2,9 +2,9 @@
 
 module RecordingStudioSitemaps
   module Services
-    # Adds, updates, or removes one loc on the last successful urlset.
     class Patch
       SOURCE = :publish
+      LOCK_KEY = 1_381_192_528
 
       def self.call(event:)
         new(event: event).call
@@ -17,44 +17,63 @@ module RecordingStudioSitemaps
       def call
         GenerationLog.transaction { apply }
       rescue StandardError => e
-        GenerationWriter.error(source: SOURCE, error: e)
+        write_error(e)
       end
 
       private
 
       def apply
-        urlset = StoredUrlset.new(locked_xml)
+        lock_patch!
+        xml = GenerationLog.latest_successful&.xml
+        unless StoredUrlset.patchable?(xml)
+          RecordingStudioSitemaps.rebuild!(source: SOURCE)
+          return
+        end
+
+        urlset = StoredUrlset.new(xml)
         write_entry(urlset)
         GenerationWriter.success(source: SOURCE, url_count: urlset.url_count, xml: urlset.to_s)
       end
 
       def write_entry(urlset)
-        stale = Sources::Publishable.stale_locs_for_event(@event, keep: offered&.loc)
-        return urlset.upsert(offered, also_remove: stale) if keep?
-
-        urlset.remove(offered&.loc)
-        stale.each { |loc| urlset.remove(loc) }
+        keep_loc = offered&.loc
+        stale = Sources::Publishable.stale_locs_for_event(@event, keep: keep_loc)
+        if keep?
+          urlset.upsert(offered, also_remove: stale)
+        else
+          urlset.remove(keep_loc)
+          stale.each { |loc| urlset.remove(loc) }
+        end
       end
 
       def keep?
         return false unless Sources::Publishable.indexable_event?(@event)
         return false if offered.blank?
 
-        Collection.decision_for(offered).accepted?
+        Collection.new.decision_for(offered).accepted?
       end
 
       def offered
         @offered ||= Sources::Publishable.entry_for_event(@event)
       end
 
-      def locked_xml
-        latest_log&.xml
+      def lock_patch!
+        return unless GenerationLog.respond_to?(:connection)
+
+        connection = GenerationLog.connection
+        return unless postgresql?(connection)
+
+        connection.execute("SELECT pg_advisory_xact_lock(#{LOCK_KEY})")
       end
 
-      def latest_log
-        return GenerationLog.successful.lock.newest_first.first if GenerationLog.respond_to?(:lock)
+      def postgresql?(connection)
+        connection.respond_to?(:adapter_name) && connection.adapter_name.to_s.match?(/postgre/i)
+      end
 
-        GenerationLog.latest_successful
+      def write_error(error)
+        GenerationWriter.error(source: SOURCE, error: error)
+      rescue StandardError
+        GenerationWriter.log_error(error)
       end
     end
   end

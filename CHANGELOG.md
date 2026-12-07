@@ -10,14 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.14.0] - 2026-12-07
 
 ### Changed
-- Publish and unpublish patch one loc on the last successful sitemap instead of rebuilding every source while the request waits. Admin Rebuild and the operations API rebuild still walk every source.
-- The Publishable source loads recordings and publishable children per batch, so a full rebuild is not one query per page.
+- Publish and unpublish patch one loc on the last successful closed urlset. Concurrent patches take `pg_advisory_xact_lock` and then read `latest_successful`. A missing or unclosed blob falls back to `rebuild!`. A sitemap error is rescued so it cannot roll back Core `record!`.
+- Admin Rebuild and the operations API still call `RecordingStudioSitemaps.rebuild!`, which walks every source. The Publishable source still uses `AbsoluteUrl(recordable.indexable_url)` for `loc`. Recordings load through `Recording.kept` per batch.
+- Extra registered sources and other pages' `lastmod` refresh only on `rebuild!`. Each publish writes a generation-log row. A failed patch shows `Failed` in Admin; `/sitemap.xml` keeps the last good blob.
 
 ### Security
 - Dummy lockfile updates `image_processing` to `2.3.1` (`GHSA-jm85-wxjw-3vv5` operation dispatch, `GHSA-v99p-m5vm-fqqc` MiniMagick option names). Root and dummy lockfiles update rack to `3.2.9` (`CVE-2026-142590`, `CVE-2026-142594`, `GHSA-58mf-c3jj-277p` multipart parser issues; fixed in `3.2.9`).
 
 ### Upgrade notes
-- Bump to `0.14.0`. No Sitemaps migration. No new config. Hosts do not need ActiveJob for publish. `RecordingStudioSitemaps.rebuild!` is unchanged. A host lockfile that still resolves rack `3.2.8` or image_processing `1.14.0` should take the patched versions. See `UPGRADING.md`.
+- Bump to `0.14.0`. No Sitemaps migration. No new config. Hosts do not need ActiveJob for publish. `RecordingStudioSitemaps.rebuild!` still walks every source; publish no longer calls it when a closed urlset exists. A host lockfile that still resolves rack `3.2.8` or image_processing `1.14.0` should take the patched versions. See `UPGRADING.md`.
 
 ## [0.13.2] - 2026-12-01
 

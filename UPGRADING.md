@@ -4,11 +4,15 @@
 
 Install Sitemaps `0.14.0`. No Sitemaps migration. No new gem. No new config.
 
-Publish and unpublish now write one generation log by adding, updating, or removing that page's loc on the last successful urlset. They no longer walk every Publishable type in the request. Admin Rebuild and `POST .../sitemaps/rebuild` still call `RecordingStudioSitemaps.rebuild!` and walk every source. A full rebuild loads each type in batches instead of one query per page.
+Publish and unpublish patch one loc on the last successful closed urlset. They take a Postgres advisory lock, then read `GenerationLog.latest_successful`. A missing log, or a blob that is not this gem's closed urlset, falls back to `rebuild!`. A sitemap error is logged and cannot roll back the host publish.
+
+Admin Rebuild and `POST .../sitemaps/rebuild` still call `RecordingStudioSitemaps.rebuild!` and walk every source. Extra registered sources refresh only on `rebuild!`. `lastmod` on other locs refreshes only on `rebuild!`. A failed patch shows `Failed` in Admin; `/sitemap.xml` serves the last successful blob. Each publish appends a `GenerationLog` row. Pruning old rows is a possible follow-up; this gem does not prune.
+
+`loc` is still `AbsoluteUrl.call(recordable.indexable_url)`. An already-absolute URL is not rewritten onto `public_base_url`.
 
 Hosts need no code change. A one-off Admin Rebuild is optional if you want a fresh full list after upgrade.
 
-Dummy and root lockfiles move rack to `3.2.9`. The dummy lockfile moves `image_processing` to `2.3.1`. This gem does not depend on `image_processing`. Update a host lockfile that still resolves rack `3.2.8` or image_processing `1.14.0`.
+Dummy and root lockfiles move rack to `3.2.9`. The dummy lockfile moves `image_processing` to `2.3.1` (`~> 2.3`). This gem does not depend on `image_processing`. Update a host lockfile that still resolves rack `3.2.8` or image_processing `1.14.0`.
 
 ## 0.13.2
 

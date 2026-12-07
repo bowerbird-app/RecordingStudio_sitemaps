@@ -268,7 +268,7 @@ This slice ships the public sitemap, generation logs, and Admin.
 9. Pin `apexcharts` to `recording_studio_sitemaps/apexcharts.js` if Build history y labels still show `0.0`. Flatpack Chart cannot pass a JS formatter through JSON; ApexCharts 3.45 still paints `.0` when `decimalsInFloat` is `0`. **Deprecated in 0.6.1:** remove that pin and use Admin / FlatPack `integer_ticks` instead. The wrapper file remains shipped for hosts that still pin it.
 10. Admin’s section grid is three columns. The dummy host overrides that view to Flatpack `cols: 4`. Last build, Index size, Coverage, In the sitemap, and Missing share that row. The fifth card wraps.
 
-`RecordingStudioSitemaps.rebuild!` is the one write path. Publish/unpublish and Admin Rebuild both call it.
+`RecordingStudioSitemaps.rebuild!` walks every source. Admin Rebuild and the operations API rebuild still call it. Publish and unpublish patch one loc on the last successful closed urlset, or call `rebuild!` when there is no patchable log. Extra registered sources refresh only on `rebuild!`. `lastmod` on other locs refreshes only on `rebuild!`. A failed patch shows `Failed` in Admin; `/sitemap.xml` serves the last successful blob. Each publish appends a `GenerationLog` row. Pruning old rows is a possible follow-up; this gem does not prune.
 
 ### Verify
 

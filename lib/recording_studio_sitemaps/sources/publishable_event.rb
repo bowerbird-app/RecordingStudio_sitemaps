@@ -15,7 +15,8 @@ module RecordingStudioSitemaps
         previous = event.try(:previous_recordable)
         return [] if previous.blank?
 
-        loc = loc_from_child(parent_recording_for(event)&.recordable, child_from_event(event), previous)
+        loc = loc_for(previous)
+        loc ||= previous_loc(event, previous)
         loc.present? && loc != keep ? [loc] : []
       end
 
@@ -28,6 +29,28 @@ module RecordingStudioSitemaps
       end
 
       private
+
+      def previous_loc(event, previous)
+        AbsoluteUrl.call(
+          public_url_for(
+            child_from_event(event),
+            previous,
+            parent_recording_for(event)&.recordable
+          )
+        )
+      end
+
+      def public_url_for(child_recording, publishable, recordable)
+        return if child_recording.blank? || publishable.blank?
+        return unless defined?(RecordingStudioPublishable::Routing)
+        return unless RecordingStudioPublishable::Routing.respond_to?(:url_for)
+
+        RecordingStudioPublishable::Routing.url_for(
+          publishable_recording: child_recording,
+          publishable: publishable,
+          parent_recordable_type: recordable&.class&.name
+        )
+      end
 
       def parent_recording_for(event)
         event.try(:recording).try(:parent_recording)

@@ -3,13 +3,19 @@
 require "test_helper"
 
 class StoredUrlsetTest < Minitest::Test
-  def test_upsert_adds_a_loc_to_an_empty_urlset
-    urlset = RecordingStudioSitemaps::StoredUrlset.new(nil)
-    urlset.upsert(entry("https://example.test/one", lastmod: Time.utc(2026, 8, 21)))
+  def test_blank_or_open_xml_is_not_patchable
+    refute RecordingStudioSitemaps::StoredUrlset.patchable?(nil)
+    refute RecordingStudioSitemaps::StoredUrlset.patchable?("")
+    refute RecordingStudioSitemaps::StoredUrlset.patchable?("<urlset>")
+    refute RecordingStudioSitemaps::StoredUrlset.patchable?("<urlset></urlset>")
+    refute RecordingStudioSitemaps::StoredUrlset.patchable?("not xml")
+    assert RecordingStudioSitemaps::StoredUrlset.patchable?(xml_for(%w[/a]))
+  end
 
-    assert_equal 1, urlset.url_count
-    assert urlset.include?("https://example.test/one")
-    assert_includes urlset.to_s, "<lastmod>2026-08-21T00:00:00Z</lastmod>"
+  def test_initialize_rejects_xml_that_is_not_a_closed_urlset
+    error = assert_raises(ArgumentError) { RecordingStudioSitemaps::StoredUrlset.new("") }
+
+    assert_equal "not a closed urlset", error.message
   end
 
   def test_upsert_replaces_one_loc_and_leaves_the_rest
