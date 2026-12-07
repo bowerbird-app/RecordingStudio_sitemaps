@@ -8,6 +8,8 @@ Publish and unpublish now write one generation log by adding, updating, or remov
 
 Hosts need no code change. A one-off Admin Rebuild is optional if you want a fresh full list after upgrade.
 
+Dummy and root lockfiles move rack to `3.2.9`. The dummy lockfile moves `image_processing` to `2.3.1`. This gem does not depend on `image_processing`. Update a host lockfile that still resolves rack `3.2.8` or image_processing `1.14.0`.
+
 ## 0.13.2
 
 Install Sitemaps `0.13.2`. No Sitemaps migration. No new gem.
