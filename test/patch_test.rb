@@ -12,7 +12,7 @@ class PatchTest < Minitest::Test
     logger = Object.new
     logger.define_singleton_method(:error) { |message| logs << message }
 
-    RecordingStudioSitemaps::GenerationLog.stub(:transaction, ->(*) { raise "boom" }) do
+    RecordingStudioSitemaps::GenerationLog.stub(:transaction, ->(*_args, **_kwargs) { raise "boom" }) do
       RecordingStudioSitemaps::GenerationLog.stub(:create!, ->(**attrs) { created = attrs }) do
         Rails.stub(:logger, logger) do
           RecordingStudioSitemaps::Services::Patch.call(event: event)

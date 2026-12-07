@@ -4,7 +4,7 @@
 
 Install Sitemaps `0.14.0`. No Sitemaps migration. No new gem. No new config.
 
-Publish and unpublish patch one loc on the last successful closed urlset. They take a Postgres advisory lock, then read `GenerationLog.latest_successful`. A missing log, or a blob that is not this gem's closed urlset, falls back to `rebuild!`. A sitemap error is logged and cannot roll back the host publish.
+Publish and unpublish patch one loc on the last successful closed urlset. They take a Postgres advisory lock, then read `GenerationLog.latest_successful`. A missing log, or a blob that is not this gem's closed urlset, falls back to `rebuild!`. Patch runs in `GenerationLog.transaction(requires_new: true)` so a Postgres error is a savepoint rollback and cannot abort the host publish. The advisory xact lock is held until the host's outer `record!` transaction commits. A sitemap error is logged.
 
 Admin Rebuild and `POST .../sitemaps/rebuild` still call `RecordingStudioSitemaps.rebuild!` and walk every source. Extra registered sources refresh only on `rebuild!`. `lastmod` on other locs refreshes only on `rebuild!`. A failed patch shows `Failed` in Admin; `/sitemap.xml` serves the last successful blob. Each publish appends a `GenerationLog` row. Pruning old rows is a possible follow-up; this gem does not prune.
 

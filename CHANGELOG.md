@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.14.0] - 2026-12-07
 
 ### Changed
-- Publish and unpublish patch one loc on the last successful closed urlset. Concurrent patches take `pg_advisory_xact_lock` and then read `latest_successful`. A missing or unclosed blob falls back to `rebuild!`. A sitemap error is rescued so it cannot roll back Core `record!`.
+- Publish and unpublish patch one loc on the last successful closed urlset. Concurrent patches take `pg_advisory_xact_lock` and then read `latest_successful`. A missing or unclosed blob falls back to `rebuild!`. Patch runs in a savepoint (`requires_new: true`) so a Postgres error cannot abort Core `record!`.
+- Failed write log text is `sitemap write failed` (was `sitemap rebuild failed`).
 - Admin Rebuild and the operations API still call `RecordingStudioSitemaps.rebuild!`, which walks every source. The Publishable source still uses `AbsoluteUrl(recordable.indexable_url)` for `loc`. Recordings load through `Recording.kept` per batch.
 - Extra registered sources and other pages' `lastmod` refresh only on `rebuild!`. Each publish writes a generation-log row. A failed patch shows `Failed` in Admin; `/sitemap.xml` keeps the last good blob.
 

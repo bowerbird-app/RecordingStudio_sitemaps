@@ -15,7 +15,7 @@ module RecordingStudioSitemaps
       end
 
       def call
-        GenerationLog.transaction { apply }
+        GenerationLog.transaction(requires_new: true) { apply }
       rescue StandardError => e
         write_error(e)
       end
@@ -50,7 +50,7 @@ module RecordingStudioSitemaps
         return false unless Sources::Publishable.indexable_event?(@event)
         return false if offered.blank?
 
-        Collection.new.decision_for(offered).accepted?
+        Collection.new.decide(offered).accepted?
       end
 
       def offered
@@ -58,16 +58,7 @@ module RecordingStudioSitemaps
       end
 
       def lock_patch!
-        return unless GenerationLog.respond_to?(:connection)
-
-        connection = GenerationLog.connection
-        return unless postgresql?(connection)
-
-        connection.execute("SELECT pg_advisory_xact_lock(#{LOCK_KEY})")
-      end
-
-      def postgresql?(connection)
-        connection.respond_to?(:adapter_name) && connection.adapter_name.to_s.match?(/postgre/i)
+        GenerationLog.connection.execute("SELECT pg_advisory_xact_lock(#{LOCK_KEY})")
       end
 
       def write_error(error)

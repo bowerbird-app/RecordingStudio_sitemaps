@@ -37,16 +37,10 @@ module RecordingStudioSitemaps
 
       RecordingStudioSitemaps.sources.each do |registration|
         SourceRunner.new(registration).each_batch do |batch|
-          batch.each { |entry| yield decision_for(entry) }
+          batch.each { |entry| yield decide(entry) }
         end
       end
     end
-
-    def decision_for(entry)
-      decide(entry)
-    end
-
-    private
 
     def decide(entry)
       check = BuiltinChecks.call(entry)
@@ -59,6 +53,8 @@ module RecordingStudioSitemaps
 
       Decision.new(entry: entry)
     end
+
+    private
 
     def apply_filter(filter, entry)
       result = filter.block.call(entry)

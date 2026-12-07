@@ -166,44 +166,48 @@ class SitemapPublishPatchTest < ActionDispatch::IntegrationTest
   end
 
   test "lastmod refreshes only the patched loc" do
-    first = publish_page!("First lastmod", slug: "first-lastmod")
-    publish_page!("Second lastmod", slug: "second-lastmod")
+    first_at = 2.minutes.ago.change(usec: 0)
+    second_at = 1.minute.ago.change(usec: 0)
+    patched_at = Time.current.change(usec: 0)
+    first = publish_page!("First lastmod", slug: "first-lastmod", publish_at: first_at)
+    publish_page!("Second lastmod", slug: "second-lastmod", publish_at: second_at)
     before_second = loc_block(served_xml, "second-lastmod")
-    before_first = loc_block(served_xml, "first-lastmod")
 
     RecordingStudioPublishable::Services::Publishables::Update.call(
       parent_recording: first[:recording],
       actor: @user,
-      attributes: { slug: "first-lastmod-moved", status: "published", meta_robots: "index,follow" }
+      attributes: {
+        slug: "first-lastmod-moved",
+        status: "published",
+        meta_robots: "index,follow",
+        publish_at: patched_at.iso8601
+      }
     )
     xml = served_xml
 
     assert_equal before_second, loc_block(xml, "second-lastmod")
-    refute_equal before_first, loc_block(xml, "first-lastmod-moved")
+    assert_includes loc_block(xml, "second-lastmod"), "<lastmod>#{second_at.xmlschema}</lastmod>"
+    assert_includes loc_block(xml, "first-lastmod-moved"), "<lastmod>#{patched_at.xmlschema}</lastmod>"
     refute_includes xml, "first-lastmod</loc>"
   end
 
-  test "a sitemap patch error does not roll back the publish" do
-    patch_class = RecordingStudioSitemaps::Services::Patch
-    original = patch_class.instance_method(:write_entry)
-    publish_page!("Good guide", slug: "good-before-boom")
+  test "a real SQL error in the sitemap patch does not roll back the publish" do
+    publish_page!("Good guide", slug: "good-before-sql")
     good_xml = served_xml
-    patch_class.class_eval do
-      define_method(:write_entry) { |_urlset| raise "sitemap boom" }
+    boom = lambda do |*|
+      RecordingStudioSitemaps::GenerationLog.connection.execute("SELECT from")
     end
 
-    published = publish_page!("Still published", slug: "still-published")
+    published = nil
+    stub_singleton_method(RecordingStudioSitemaps::GenerationWriter, :success, boom) do
+      published = publish_page!("Still published", slug: "still-published")
+    end
 
     assert published[:page].reload.published?
     assert_equal RecordingStudioSitemaps::GenerationLog::ERROR, RecordingStudioSitemaps::GenerationLog.latest.status
     assert_equal "Failed", RecordingStudioSitemaps::GenerationLog.latest.error_message
     assert_equal good_xml, served_xml
     refute_includes served_xml, "still-published"
-  ensure
-    patch_class.class_eval do
-      define_method(:write_entry, original)
-      private :write_entry
-    end
   end
 
   test "a CDN public_base_url does not rewrite an absolute indexable_url" do
@@ -256,7 +260,7 @@ class SitemapPublishPatchTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def publish_page!(title, slug:, parent_recording: @root)
+  def publish_page!(title, slug:, parent_recording: @root, publish_at: nil)
     page = Page.create!(title: title)
     page_recording = RecordingStudio.record!(
       action: "created",
@@ -264,10 +268,12 @@ class SitemapPublishPatchTest < ActionDispatch::IntegrationTest
       root_recording: @root,
       parent_recording: parent_recording
     ).recording
+    attributes = { slug: slug, status: "published", meta_robots: "index,follow" }
+    attributes[:publish_at] = publish_at.iso8601 if publish_at
     RecordingStudioPublishable::Services::Publishables::Update.call(
       parent_recording: page_recording,
       actor: @user,
-      attributes: { slug: slug, status: "published", meta_robots: "index,follow" }
+      attributes: attributes
     )
     { page: page.reload, recording: page_recording, title: title }
   end
@@ -292,6 +298,17 @@ class SitemapPublishPatchTest < ActionDispatch::IntegrationTest
 
   def loc_block(xml, slug)
     xml.scan(%r{<url>.*?</url>}m).find { |block| block.include?(slug) }
+  end
+
+  def stub_singleton_method(target, method_name, replacement)
+    singleton = target.singleton_class
+    original = target.method(method_name)
+    singleton.define_method(method_name) do |*args, **kwargs, &block|
+      replacement.call(*args, **kwargs, &block)
+    end
+    yield
+  ensure
+    singleton.define_method(method_name, original)
   end
 
   def query_count
