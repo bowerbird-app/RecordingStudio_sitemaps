@@ -42,8 +42,6 @@ module RecordingStudioSitemaps
       end
     end
 
-    private
-
     def decide(entry)
       check = BuiltinChecks.call(entry)
       return withhold(entry, check.filter_name, check.reason) if check
@@ -55,6 +53,8 @@ module RecordingStudioSitemaps
 
       Decision.new(entry: entry)
     end
+
+    private
 
     def apply_filter(filter, entry)
       result = filter.block.call(entry)

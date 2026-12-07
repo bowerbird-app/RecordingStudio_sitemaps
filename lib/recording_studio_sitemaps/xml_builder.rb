@@ -18,6 +18,12 @@ module RecordingStudioSitemaps
       document.finish
     end
 
+    def self.fragment(entry)
+      document = new
+      document.add(entry)
+      document.chunks
+    end
+
     def initialize
       @chunks = []
     end
@@ -25,6 +31,10 @@ module RecordingStudioSitemaps
     def add(entry)
       xml = url_xml(attributes_for(entry))
       @chunks << xml if xml
+    end
+
+    def chunks
+      @chunks.join
     end
 
     def finish

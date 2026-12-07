@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07
+
+### Changed
+- Publish and unpublish patch one loc on the last successful closed urlset. Concurrent patches take `pg_advisory_xact_lock` and then read `latest_successful`. A missing or unclosed blob falls back to `rebuild!`. Patch runs in a savepoint (`requires_new: true`) so a Postgres error cannot abort Core `record!`.
+- Failed write log text is `sitemap write failed` (was `sitemap rebuild failed`).
+- Admin Rebuild and the operations API still call `RecordingStudioSitemaps.rebuild!`, which walks every source. The Publishable source still uses `AbsoluteUrl(recordable.indexable_url)` for `loc`. Recordings load through `Recording.kept` per batch.
+- Extra registered sources and other pages' `lastmod` refresh only on `rebuild!`. Each publish writes a generation-log row. A failed patch shows `Failed` in Admin; `/sitemap.xml` keeps the last good blob.
+
+### Security
+- Dummy lockfile updates `image_processing` to `2.3.1` (`GHSA-jm85-wxjw-3vv5` operation dispatch, `GHSA-v99p-m5vm-fqqc` MiniMagick option names). Root and dummy lockfiles update rack to `3.2.9` (`CVE-2026-142590`, `CVE-2026-142594`, `GHSA-58mf-c3jj-277p` multipart parser issues; fixed in `3.2.9`).
+
+### Upgrade notes
+- Bump to `0.14.0`. No Sitemaps migration. No new config. Hosts do not need ActiveJob for publish. `RecordingStudioSitemaps.rebuild!` still walks every source; publish no longer calls it when a closed urlset exists. A host lockfile that still resolves rack `3.2.8` or image_processing `1.14.0` should take the patched versions. See `UPGRADING.md`.
+
 ## [0.13.2] - 2026-12-01
 
 ### Changed
@@ -302,7 +316,8 @@ First product release of Recording Studio Sitemaps. A public `/sitemap.xml` of P
 - Include `RecordingStudio::UsesDefaultLayout` (or set `layout "recording_studio/default_layout"`) for authenticated screens
 - Do not expect `/sitemap.xml`, Admin, generation logs, or Publishable wiring from this version
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.2...v0.14.0
 [0.13.2]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.12.0...v0.13.0

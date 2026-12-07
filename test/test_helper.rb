@@ -45,6 +45,10 @@ unless RecordingStudioSitemaps.const_defined?(:GenerationLog, false)
     def self.order(*)
       []
     end
+
+    def self.transaction
+      yield
+    end
   end
   generation_log.const_set(:SUCCESS, "success")
   generation_log.const_set(:ERROR, "error")
