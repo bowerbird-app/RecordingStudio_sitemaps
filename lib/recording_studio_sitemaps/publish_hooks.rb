@@ -18,7 +18,7 @@ module RecordingStudioSitemaps
       def handle(event)
         return unless publishable_event?(event)
 
-        RecordingStudioSitemaps.rebuild!(source: :publish)
+        Services::Patch.call(event: event)
       end
 
       def publishable_event?(event)

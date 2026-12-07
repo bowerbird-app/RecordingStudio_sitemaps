@@ -70,7 +70,7 @@ Sitemap rows are not recordings. They are derived and can be rebuilt. Each rebui
 
 ## Domain action
 
-`RecordingStudioSitemaps.rebuild!(source:)` is the only write path. Publish/unpublish hooks, the Admin Rebuild POST, and the operations API rebuild all call it. Admin Rebuild is POST-only with CSRF.
+`RecordingStudioSitemaps.rebuild!(source:)` is the full write path. The Admin Rebuild POST and the operations API rebuild call it. Publish and unpublish patch one loc on the last successful urlset instead. Admin Rebuild is POST-only with CSRF.
 
 ```ruby
 RecordingStudioSitemaps.rebuild!(source: :admin)

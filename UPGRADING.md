@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.14.0
+
+Install Sitemaps `0.14.0`. No Sitemaps migration. No new gem. No new config.
+
+Publish and unpublish now write one generation log by adding, updating, or removing that page's loc on the last successful urlset. They no longer walk every Publishable type in the request. Admin Rebuild and `POST .../sitemaps/rebuild` still call `RecordingStudioSitemaps.rebuild!` and walk every source. A full rebuild loads each type in batches instead of one query per page.
+
+Hosts need no code change. A one-off Admin Rebuild is optional if you want a fresh full list after upgrade.
+
 ## 0.13.2
 
 Install Sitemaps `0.13.2`. No Sitemaps migration. No new gem.

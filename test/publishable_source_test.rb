@@ -43,6 +43,29 @@ class PublishableSourceTest < Minitest::Test
     end
   end
 
+  class ChildRelation
+    def initialize(rows)
+      @rows = rows
+    end
+
+    def where(*)
+      self
+    end
+
+    def includes(*)
+      self
+    end
+
+    def order(*)
+      self
+    end
+
+    def each_with_object(memo)
+      @rows.each { |row| yield row, memo }
+      memo
+    end
+  end
+
   class RecordingScope
     def initialize(rows)
       @rows = rows
@@ -114,6 +137,10 @@ class PublishableSourceTest < Minitest::Test
       end
     end
     model.scope = scope
+    if RecordingStudio.const_defined?(:Recording, false)
+      @previous_recording = RecordingStudio.const_get(:Recording, false)
+      RecordingStudio.send(:remove_const, :Recording)
+    end
     RecordingStudio.const_set(:Recording, model)
 
     RecordingStudioSitemaps.configuration.stub(:public_base_url, "https://site.test") do
@@ -123,8 +150,125 @@ class PublishableSourceTest < Minitest::Test
     end
   ensure
     RecordingStudio.send(:remove_const, :Recording) if RecordingStudio.const_defined?(:Recording, false)
+    RecordingStudio.const_set(:Recording, @previous_recording) if @previous_recording
 
     assert_equal recording, entries.first.recording
+  end
+
+  def test_entry_for_event_uses_canonical_url_and_publish_time
+    page = Recordable.new(id: 3, indexable_url: "/ignored", title: "Guide", publish_at: nil)
+    publishable = Struct.new(:canonical_url, :publish_at).new("/published/abc/guide", Time.utc(2026, 9, 1))
+    child = Struct.new(:recordable, :id).new(publishable, "child-id")
+    parent = Struct.new(:recordable).new(page)
+    child.define_singleton_method(:parent_recording) { parent }
+    event = Struct.new(:recording, :previous_recordable).new(child, nil)
+    source = source_for([])
+
+    RecordingStudioSitemaps.configuration.stub(:public_base_url, "https://site.test") do
+      RecordingStudio.stub(:recordable_type_label, "Page") do
+        entry = source.entry_for_event(event)
+
+        assert_equal "https://site.test/published/abc/guide", entry.loc
+        assert_equal Time.utc(2026, 9, 1), entry.lastmod
+        assert_equal "Guide", entry.title
+        assert_equal parent, entry.recording
+      end
+    end
+  end
+
+  def test_stale_locs_for_event_returns_the_previous_canonical_when_it_changed
+    page = Recordable.new(id: 3, indexable_url: "/new", title: "Guide", publish_at: nil)
+    current = Struct.new(:canonical_url, :publish_at).new("/new", nil)
+    previous = Struct.new(:canonical_url, :publish_at).new("/old", nil)
+    child = Struct.new(:recordable, :id).new(current, "child-id")
+    parent = Struct.new(:recordable).new(page)
+    child.define_singleton_method(:parent_recording) { parent }
+    event = Struct.new(:recording, :previous_recordable).new(child, previous)
+    source = source_for([])
+
+    RecordingStudioSitemaps.configuration.stub(:public_base_url, "https://site.test") do
+      stale = source.stale_locs_for_event(event, keep: "https://site.test/new")
+
+      assert_equal ["https://site.test/old"], stale
+    end
+  end
+
+  def test_entry_for_event_uses_publishable_routing_when_canonical_is_blank
+    page = Recordable.new(id: 3, indexable_url: "/fallback", title: "Guide", publish_at: nil)
+    publishable = Struct.new(:canonical_url, :publish_at, :slug).new(nil, nil, "guide")
+    child = Struct.new(:recordable, :id).new(publishable, "uuid-1")
+    parent = Struct.new(:recordable).new(page)
+    child.define_singleton_method(:parent_recording) { parent }
+    event = Struct.new(:recording, :previous_recordable).new(child, nil)
+    source = source_for([])
+
+    RecordingStudioSitemaps.configuration.stub(:public_base_url, "https://site.test") do
+      RecordingStudio.stub(:recordable_type_label, "Page") do
+        RecordingStudioPublishable::Routing.stub(
+          :path_for,
+          ->(**) { "/published/uuid-1/guide" }
+        ) do
+          entry = source.entry_for_event(event)
+
+          assert_equal "https://site.test/published/uuid-1/guide", entry.loc
+        end
+      end
+    end
+  end
+
+  def test_children_for_loads_one_child_per_parent
+    child = Struct.new(:parent_recording_id, :id).new(11, 99)
+    relation = ChildRelation.new([child])
+    model = Class.new do
+      class << self
+        attr_accessor :relation
+
+        def where(*)
+          relation
+        end
+
+        def column_names
+          %w[id]
+        end
+      end
+    end
+    model.relation = relation
+    parent = Object.new
+    parent.define_singleton_method(:id) { 11 }
+    parent.define_singleton_method(:is_a?) { |klass| klass == ActiveRecord::Base }
+    source = source_for([])
+
+    map = source.stub(:recording_model, model) do
+      source.send(:children_for, [parent])
+    end
+
+    assert_equal child, map[11]
+  end
+
+  def test_indexable_event_asks_the_parent_type
+    page_class = Class.new do
+      def self.indexable
+        self
+      end
+
+      def self.where(*)
+        self
+      end
+
+      def self.exists?
+        true
+      end
+
+      def id
+        4
+      end
+    end
+    page = page_class.new
+    parent = Struct.new(:recordable).new(page)
+    child = Struct.new(:parent_recording).new(parent)
+    event = Struct.new(:recording).new(child)
+
+    assert source_for([]).indexable_event?(event)
   end
 
   def test_entries_walk_in_batches_and_skip_a_blank_url

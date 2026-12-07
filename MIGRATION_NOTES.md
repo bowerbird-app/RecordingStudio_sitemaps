@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.14.0
+
+Install Sitemaps `0.14.0`. No Sitemaps migration. No new gem.
+
+### Host app
+
+1. Publish/unpublish patches one loc on the last successful sitemap. No host code change.
+2. `RecordingStudioSitemaps.rebuild!` is still the Admin / operations full rebuild.
+
+### Verify
+
+- Publish a page and confirm `/sitemap.xml` gains that loc without a full rebuild.
+- Unpublish it and confirm the loc is gone.
+
 ## 0.13.2
 
 Install Sitemaps `0.13.2`. No Sitemaps migration. No new gem.

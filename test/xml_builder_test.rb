@@ -47,6 +47,16 @@ class XmlBuilderTest < Minitest::Test
     assert_includes xml, "<priority>0.5</priority>"
   end
 
+  def test_fragment_is_the_url_block_without_the_urlset
+    xml = RecordingStudioSitemaps::XmlBuilder.fragment(
+      RecordingStudioSitemaps::Entry.new(loc: "https://example.test/a")
+    )
+
+    assert_includes xml, "<url>"
+    assert_includes xml, "<loc>https://example.test/a</loc>"
+    refute_includes xml, "<urlset"
+  end
+
   def test_string_lastmod_is_used_as_is
     xml = RecordingStudioSitemaps::XmlBuilder.build(
       [{ loc: "https://example.test/a", lastmod: "2026-08-21" }]

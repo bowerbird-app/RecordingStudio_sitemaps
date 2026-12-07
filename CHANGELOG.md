@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07
+
+### Changed
+- Publish and unpublish patch one loc on the last successful sitemap instead of rebuilding every source while the request waits. Admin Rebuild and the operations API rebuild still walk every source.
+- The Publishable source loads recordings and publishable children per batch, so a full rebuild is not one query per page.
+
+### Upgrade notes
+- Bump to `0.14.0`. No Sitemaps migration. No new config. Hosts do not need ActiveJob for publish. `RecordingStudioSitemaps.rebuild!` is unchanged. See `UPGRADING.md`.
+
 ## [0.13.2] - 2026-12-01
 
 ### Changed
@@ -302,7 +311,8 @@ First product release of Recording Studio Sitemaps. A public `/sitemap.xml` of P
 - Include `RecordingStudio::UsesDefaultLayout` (or set `layout "recording_studio/default_layout"`) for authenticated screens
 - Do not expect `/sitemap.xml`, Admin, generation logs, or Publishable wiring from this version
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.2...v0.14.0
 [0.13.2]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.12.0...v0.13.0

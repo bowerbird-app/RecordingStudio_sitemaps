@@ -19,6 +19,10 @@ module RecordingStudioSitemaps
         new.each_decision(&)
       end
 
+      def decision_for(entry)
+        new.decision_for(entry)
+      end
+
       def decisions
         each_decision.to_a
       end
@@ -37,9 +41,13 @@ module RecordingStudioSitemaps
 
       RecordingStudioSitemaps.sources.each do |registration|
         SourceRunner.new(registration).each_batch do |batch|
-          batch.each { |entry| yield decide(entry) }
+          batch.each { |entry| yield decision_for(entry) }
         end
       end
+    end
+
+    def decision_for(entry)
+      decide(entry)
     end
 
     private
