@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioSitemapsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.14.0", ::RecordingStudioSitemaps::VERSION
+    assert_equal "0.15.0", ::RecordingStudioSitemaps::VERSION
   end
 
   def test_engine_exists
@@ -37,6 +37,7 @@ class RecordingStudioSitemapsTest < Minitest::Test
     refute_includes gemspec, "https://github.com/bowerbird-app/recording_studio_sitemaps"
     refute_includes gemspec, "RecordingStudio_gem_template"
     refute_includes gemspec, 'spec.add_dependency "recording_studio_api"'
+    refute_includes gemspec, 'spec.add_dependency "recording_studio_mcp"'
   end
 
   def test_dummy_gemfile_pins_core_7_github_tags

@@ -185,15 +185,22 @@ Staff with AdminRoot `:view` (the Build history check, `RecordingStudioSitemaps:
 
 All three read the newest `GenerationLog` (any result) and are empty before the first build. They are point-in-time values, so they take no `from` / `to` / `interval`, no `group_by`, and no filters, and they skip the Metrics cache.
 
-## Operations rebuild
+## Operations API
 
-When Recording Studio API is loaded and the host has an `:operations` API, Sitemaps registers one POST. It does not gemspec-depend on `recording_studio_api`.
+When Recording Studio API is loaded and the host has an `:operations` API, Sitemaps registers these endpoints. It does not gemspec-depend on `recording_studio_api`. They are not registered on `:public`.
 
 | Path | Action |
 | --- | --- |
 | `POST /recording_studio_api/apis/operations/v1/sitemaps/rebuild` | `RecordingStudioSitemaps.rebuild!(source: :api)` |
+| `GET /recording_studio_api/apis/operations/v1/sitemaps/exclusions` | Withheld entries from `Exclusions.items` (`title`, `loc`, `filter_name`, `reason`, `detail`). Optional `limit` (default 100, max 500) and `offset`. Includes `total`. |
+| `GET /recording_studio_api/apis/operations/v1/sitemaps/build_history` | Generation logs, newest first (`id`, `built_at`, `status`, `url_count`, `source`, `error_message`). Optional `from`, `to`, `limit` (default 25, max 100), and `offset`. Includes `total`. Does not return `xml`. |
+| `GET /recording_studio_api/apis/operations/v1/sitemaps/coverage` | `Coverage.snapshot`: included and offered counts, plus a per-type breakdown. |
 
-Staff with AdminRoot `:view` (`RecordingStudioSitemaps::Api::Access.can_view?`) can call it. That is the same Accessible check as Admin Rebuild HTML. A token whose root is not Admin gets `404`. Last-build metrics stay read-only and are unchanged.
+Staff with AdminRoot `:view` (`RecordingStudioSitemaps::Api::Access.can_view?`) can call them. That is the same Accessible check as Admin Rebuild HTML. A token whose root is not Admin gets `404`. Last-build metrics stay read-only and are unchanged.
+
+## MCP
+
+When Recording Studio MCP is loaded, `McpCopy.register!` registers named tools for the four operations endpoints. This gem does not gemspec-depend on `recording_studio_mcp`. Hosts include them with `McpCopy.tool_names(api: :operations)`, which also lists `sitemaps-last_build_status`, `sitemaps-last_build_age`, and `sitemaps-last_build_url_count`. `tool_names(api: :public)` is empty.
 
 ## Dummy host
 

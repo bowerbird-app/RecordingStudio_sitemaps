@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-21
+
+### Added
+- Operations read endpoints, registered with `api: :operations` only: `GET sitemaps/exclusions`, `GET sitemaps/build_history`, and `GET sitemaps/coverage`. Same AdminRoot `:view` gate as rebuild. A foreign root is 404. Exclusions return withheld `Exclusions.items` (`title`, `loc`, `filter_name`, `reason`, `detail`) with `limit`/`offset` and `total`. Build history returns generation logs newest first without `xml`, with `from`/`to` and `limit`/`offset`. Coverage returns `Coverage.snapshot`.
+- Optional `RecordingStudioSitemaps::McpCopy`. When Recording Studio MCP is loaded, it registers named tools for `sitemaps.rebuild`, `sitemaps.exclusions`, `sitemaps.build_history`, and `sitemaps.coverage`. `McpCopy.tool_names(api: :operations)` also lists the three last-build metrics. This gem does not depend on `recording_studio_mcp` or `recording_studio_api`.
+
+### Upgrade notes
+- Bump to `0.15.0`. No Sitemaps migration. Hosts that already load Recording Studio API and an `:operations` named API get the three GET routes after upgrade. Hosts that also load Recording Studio MCP get the named tools after `McpCopy.register!`. Public API clients cannot call these routes. See `UPGRADING.md`.
+
 ## [0.14.0] - 2026-12-07
 
 ### Changed
@@ -316,7 +325,8 @@ First product release of Recording Studio Sitemaps. A public `/sitemap.xml` of P
 - Include `RecordingStudio::UsesDefaultLayout` (or set `layout "recording_studio/default_layout"`) for authenticated screens
 - Do not expect `/sitemap.xml`, Admin, generation logs, or Publishable wiring from this version
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.2...v0.14.0
 [0.13.2]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.0...v0.13.1

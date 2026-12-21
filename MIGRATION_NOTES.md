@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.15.0
+
+Install Sitemaps `0.15.0`. No Sitemaps migration. No new gem.
+
+### Host app
+
+1. Operations API now also serves exclusions, build history, and coverage on `:operations` only.
+2. Optional MCP: load Recording Studio MCP and the engine registers the named sitemap tools.
+
+### Verify
+
+- Call the three GET routes with an operations token that can view Admin.
+- Confirm a public token cannot call them.
+
 ## 0.14.0
 
 Install Sitemaps `0.14.0`. No Sitemaps migration. No new gem.
