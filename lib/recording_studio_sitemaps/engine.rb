@@ -107,9 +107,7 @@ module RecordingStudioSitemaps
       app.config.assets.paths << root.join("app/javascript") if app.config.respond_to?(:assets)
 
       config.to_prepare do
-        RecordingStudioSitemaps::Admin.register!
-        RecordingStudioSitemaps::Metrics.register!
-        RecordingStudioSitemaps::Api.register!
+        [Admin, Metrics, Api, McpCopy].each(&:register!)
       end
     end
 

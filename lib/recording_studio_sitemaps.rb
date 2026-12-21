@@ -32,6 +32,7 @@ require "recording_studio_sitemaps/services/patch"
 require "recording_studio_sitemaps/admin"
 require "recording_studio_sitemaps/metrics"
 require "recording_studio_sitemaps/api"
+require "recording_studio_sitemaps/mcp_copy"
 
 module RecordingStudioSitemaps
   class << self

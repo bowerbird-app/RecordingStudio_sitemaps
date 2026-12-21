@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.15.0
+
+Install Sitemaps `0.15.0`. No Sitemaps migration. No new gem. No new config.
+
+When Recording Studio API is loaded and the host has an `:operations` API, Sitemaps also registers:
+
+- `GET /recording_studio_api/apis/operations/v1/sitemaps/exclusions`
+- `GET /recording_studio_api/apis/operations/v1/sitemaps/build_history`
+- `GET /recording_studio_api/apis/operations/v1/sitemaps/coverage`
+
+These use the same AdminRoot `:view` check as rebuild (`RecordingStudioSitemaps::Api::Access.can_view?`). A token whose root is not Admin gets `404`. They are not registered on `:public`.
+
+When Recording Studio MCP is loaded, `McpCopy.register!` registers named tools for rebuild, exclusions, build history, and coverage. `McpCopy.tool_names(api: :operations)` returns those four names plus `sitemaps-last_build_status`, `sitemaps-last_build_age`, and `sitemaps-last_build_url_count`. `tool_names(api: :public)` returns `[]`. This gem still does not gemspec-depend on `recording_studio_api` or `recording_studio_mcp`.
+
+Root and dummy lockfiles move `action_text-trix` to `2.1.21`, `crass` to `1.0.10`, and `websocket-driver` to `0.9.2`. This gem does not depend on those gems. Update a host lockfile that still resolves the old versions.
+
 ## 0.14.0
 
 Install Sitemaps `0.14.0`. No Sitemaps migration. No new gem. No new config.
