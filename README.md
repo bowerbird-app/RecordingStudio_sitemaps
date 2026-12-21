@@ -196,6 +196,8 @@ When Recording Studio API is loaded and the host has an `:operations` API, Sitem
 | `GET /recording_studio_api/apis/operations/v1/sitemaps/build_history` | Generation logs, newest first (`id`, `built_at`, `status`, `url_count`, `source`, `error_message`). Optional `from`, `to`, `limit` (default 25, max 100), and `offset`. Includes `total`. Does not return `xml`. |
 | `GET /recording_studio_api/apis/operations/v1/sitemaps/coverage` | `Coverage.snapshot`: included and offered counts, plus a per-type breakdown. |
 
+Exclusions and build history declare `input_contract` on those optional query fields. Rebuild and coverage do not.
+
 Staff with AdminRoot `:view` (`RecordingStudioSitemaps::Api::Access.can_view?`) can call them. That is the same Accessible check as Admin Rebuild HTML. A token whose root is not Admin gets `404`. Last-build metrics stay read-only and are unchanged.
 
 ## MCP

@@ -1,5 +1,18 @@
 # Upgrading
 
+## 0.15.1
+
+Install Sitemaps `0.15.1`. No Sitemaps migration. No new gem. No new config.
+
+When Recording Studio API is loaded and the host has an `:operations` API, Sitemaps registers `input_contract` on:
+
+- `GET /recording_studio_api/apis/operations/v1/sitemaps/exclusions` — optional integer `limit` and `offset`
+- `GET /recording_studio_api/apis/operations/v1/sitemaps/build_history` — optional string `from` and `to`, plus optional integer `limit` and `offset`
+
+Rebuild and coverage stay without an input contract. Dummy and development Gemfiles keep Recording Studio API `v1.21.2`, which already accepts `input_contract:`. This gem still does not gemspec-depend on `recording_studio_api`.
+
+Hosts need no code change. Clients that send unknown query keys, or a `limit` / `offset` that is not a whole number, now get an invalid-input error on those two GETs.
+
 ## 0.15.0
 
 Install Sitemaps `0.15.0`. No Sitemaps migration. No new gem. No new config.

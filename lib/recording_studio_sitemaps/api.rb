@@ -70,9 +70,15 @@ module RecordingStudioSitemaps
     ENDPOINTS = [
       { name: NAME, path: PATH, http_verb: :post, handler: Rebuild, openapi: REBUILD_OPENAPI },
       { name: "sitemaps.exclusions", path: "sitemaps/exclusions", http_verb: :get,
-        handler: Exclusions, openapi: EXCLUSIONS_OPENAPI },
+        handler: Exclusions, openapi: EXCLUSIONS_OPENAPI,
+        input_contract: { fields: { limit: { type: :integer, required: false },
+                                    offset: { type: :integer, required: false } } } },
       { name: "sitemaps.build_history", path: "sitemaps/build_history", http_verb: :get,
-        handler: BuildHistory, openapi: BUILD_HISTORY_OPENAPI },
+        handler: BuildHistory, openapi: BUILD_HISTORY_OPENAPI,
+        input_contract: { fields: { from: { type: :string, required: false },
+                                    to: { type: :string, required: false },
+                                    limit: { type: :integer, required: false },
+                                    offset: { type: :integer, required: false } } } },
       { name: "sitemaps.coverage", path: "sitemaps/coverage", http_verb: :get,
         handler: Coverage, openapi: COVERAGE_OPENAPI }
     ].freeze
@@ -93,14 +99,9 @@ module RecordingStudioSitemaps
       def register_endpoint!(endpoint)
         return if already_registered?(endpoint)
 
+        kwargs = endpoint.slice(:http_verb, :path, :handler, :openapi, :input_contract)
         RecordingStudioApi.register_endpoint(
-          endpoint.fetch(:name),
-          api: API,
-          http_verb: endpoint.fetch(:http_verb),
-          path: endpoint.fetch(:path),
-          handler: endpoint.fetch(:handler),
-          openapi: endpoint.fetch(:openapi),
-          required_role: :view
+          endpoint.fetch(:name), api: API, required_role: :view, **kwargs
         )
       end
 
