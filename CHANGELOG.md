@@ -13,8 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Operations read endpoints, registered with `api: :operations` only: `GET sitemaps/exclusions`, `GET sitemaps/build_history`, and `GET sitemaps/coverage`. Same AdminRoot `:view` gate as rebuild. A foreign root is 404. Exclusions return withheld `Exclusions.items` (`title`, `loc`, `filter_name`, `reason`, `detail`) with `limit`/`offset` and `total`. Build history returns generation logs newest first without `xml`, with `from`/`to` and `limit`/`offset`. Coverage returns `Coverage.snapshot`.
 - Optional `RecordingStudioSitemaps::McpCopy`. When Recording Studio MCP is loaded, it registers named tools for `sitemaps.rebuild`, `sitemaps.exclusions`, `sitemaps.build_history`, and `sitemaps.coverage`. `McpCopy.tool_names(api: :operations)` also lists the three last-build metrics. This gem does not depend on `recording_studio_mcp` or `recording_studio_api`.
 
+### Security
+- Root and dummy lockfiles update `action_text-trix` to `2.1.21` (`GHSA-9r93-g3mq-3hqw`, `GHSA-gvfx-pgvh-w672`; fixed in `2.1.20`), `crass` to `1.0.10` (`GHSA-cpc4-vxpc-8mf7`, `GHSA-r354-rvfx-wqvc`; fixed in `1.0.10`), and `websocket-driver` to `0.9.2` (`CVE-2026-144293`, `CVE-2026-144294`; fixed in `0.9.2`).
+
 ### Upgrade notes
-- Bump to `0.15.0`. No Sitemaps migration. Hosts that already load Recording Studio API and an `:operations` named API get the three GET routes after upgrade. Hosts that also load Recording Studio MCP get the named tools after `McpCopy.register!`. Public API clients cannot call these routes. See `UPGRADING.md`.
+- Bump to `0.15.0`. No Sitemaps migration. Hosts that already load Recording Studio API and an `:operations` named API get the three GET routes after upgrade. Hosts that also load Recording Studio MCP get the named tools after `McpCopy.register!`. Public API clients cannot call these routes. A host lockfile that still resolves action_text-trix `2.1.19`, crass `1.0.8`, or websocket-driver `0.9.1` should take the patched versions. See `UPGRADING.md`.
 
 ## [0.14.0] - 2026-12-07
 
