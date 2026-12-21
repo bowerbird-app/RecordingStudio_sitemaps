@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-21
+
+### Changed
+- Operations `sitemaps.exclusions` and `sitemaps.build_history` declare `input_contract` on `RecordingStudioApi.register_endpoint`. Exclusions accept optional integer `limit` and `offset`. Build history accepts optional string `from` and `to`, plus optional integer `limit` and `offset`. Rebuild and coverage stay without an input contract. Dummy Recording Studio API stays `v1.21.2`, which already accepts `input_contract:`.
+
+### Upgrade notes
+- Bump to `0.15.1`. No Sitemaps migration. Hosts that load Recording Studio API `1.21.2` or newer get the two contracts after upgrade. Query strings for those two GETs are validated and coerced. An unknown query key, or a `limit` or `offset` that is not a whole number, is rejected. See `UPGRADING.md`.
+
 ## [0.15.0] - 2026-12-21
 
 ### Added
@@ -328,7 +336,8 @@ First product release of Recording Studio Sitemaps. A public `/sitemap.xml` of P
 - Include `RecordingStudio::UsesDefaultLayout` (or set `layout "recording_studio/default_layout"`) for authenticated screens
 - Do not expect `/sitemap.xml`, Admin, generation logs, or Publishable wiring from this version
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.2...v0.14.0
 [0.13.2]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.1...v0.13.2

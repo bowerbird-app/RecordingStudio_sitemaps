@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.15.1
+
+Install Sitemaps `0.15.1`. No Sitemaps migration. No new gem.
+
+### Host app
+
+1. Operations exclusions and build history declare `input_contract` fields. No host code change.
+2. Rebuild and coverage stay without an input contract.
+
+### Verify
+
+- `RecordingStudioApi.registered_endpoint("sitemaps.exclusions", api: :operations).input_contract` lists `limit` and `offset`.
+- `RecordingStudioApi.registered_endpoint("sitemaps.build_history", api: :operations).input_contract` lists `from`, `to`, `limit`, and `offset`.
+- Call both GETs with an operations token that can view Admin.
+
 ## 0.15.0
 
 Install Sitemaps `0.15.0`. No Sitemaps migration. No new gem.

@@ -72,6 +72,32 @@ class SitemapOperationsApiTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "parameterized operations endpoints declare input contracts" do
+    exclusions = RecordingStudioApi.registered_endpoint("sitemaps.exclusions", api: :operations)
+    history = RecordingStudioApi.registered_endpoint("sitemaps.build_history", api: :operations)
+    rebuild = RecordingStudioApi.registered_endpoint("sitemaps.rebuild", api: :operations)
+    coverage = RecordingStudioApi.registered_endpoint("sitemaps.coverage", api: :operations)
+
+    assert_equal(
+      {
+        limit: { type: :integer, required: false },
+        offset: { type: :integer, required: false }
+      },
+      exclusions.input_contract.as_json.fetch(:fields)
+    )
+    assert_equal(
+      {
+        from: { type: :string, required: false },
+        to: { type: :string, required: false },
+        limit: { type: :integer, required: false },
+        offset: { type: :integer, required: false }
+      },
+      history.input_contract.as_json.fetch(:fields)
+    )
+    assert_nil rebuild.input_contract
+    assert_nil coverage.input_contract
+  end
+
   test "exclusions lists withheld pages and omits recording ids" do
     unpublished = publish_page!("Draft notes", slug: "draft-notes", status: "draft")
     hidden = publish_page!("Hidden notes", slug: "hidden-notes", meta_robots: "noindex,follow")
