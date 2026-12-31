@@ -80,17 +80,19 @@ RecordingStudioSitemaps.rebuild!(source: :admin)
 
 ```ruby
 # Gemfile
-gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"
-gem "recording_studio_accessible", "~> 0.58", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.58.0"
-gem "recording_studio_admin", "~> 2.20", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.20.0"
-gem "recording_studio_logs", "~> 0.9", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"
-gem "recording_studio_metrics", "~> 0.10", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.10.0"
-gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"
-gem "recording_studio_trashable", "~> 1.3", github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.3.0", require: false
-gem "recording_studio_api", "~> 1.21", github: "bowerbird-app/RecordingStudio_api", tag: "v1.21.2", require: false
-gem "recording_studio_icons", "~> 0.5", github: "bowerbird-app/RecordingStudio_icons", tag: "v0.5.0", require: false
-gem "recording_studio_moveable", "~> 6.1", github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.1.0", require: false
-gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"
+gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.17.0"
+gem "recording_studio_accessible", "~> 0.71", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.71.0"
+gem "recording_studio_admin", "~> 2.20", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.35.0"
+gem "recording_studio_logs", "~> 0.10", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.10.0"
+gem "recording_studio_metrics", "~> 0.12", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.12.0"
+gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.19.0"
+gem "recording_studio_trashable", "~> 1.3", github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.4.0", require: false
+gem "recording_studio_orderable", "~> 0.13", github: "bowerbird-app/RecordingStudio_orderable", tag: "v0.13.0"
+gem "recording_studio_cache", "~> 0.11", github: "bowerbird-app/RecordingStudio_cache", tag: "v0.11.0"
+gem "recording_studio_api", "~> 1.21", github: "bowerbird-app/RecordingStudio_api", tag: "v1.34.0", require: false
+gem "recording_studio_icons", "~> 0.6", github: "bowerbird-app/RecordingStudio_icons", tag: "v0.6.0", require: false
+gem "recording_studio_moveable", "~> 6.1", github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.2.0", require: false
+gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.42"
 gem "recording_studio_sitemaps", github: "bowerbird-app/RecordingStudio_sitemaps"
 ```
 
@@ -112,7 +114,7 @@ bin/rails generate recording_studio_sitemaps:migrations
 bin/rails db:migrate
 ```
 
-Hosts MUST run the Recording Studio 7.4, 7.5 and 7.7 migrations if they have not. flat_pack 0.2.0 is supported; hosts moving to 0.2 must remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration.
+Hosts MUST run the Recording Studio 7.4, 7.5 and 7.7 migrations if they have not. Hosts moving to FlatPack 0.5 rebuild Tailwind after the pin change. Hosts that load Admin 2.34 or newer pin Orderable, add `AdminHomeWidget`, and run the Orderable and Trashable migrations.
 
 The install generator mounts `/sitemap.xml` and the engine rebuild path. Set the public host:
 
@@ -216,19 +218,20 @@ Dummy kit pins:
 
 | Gem | Pin |
 |-----|-----|
-| Recording Studio | `~> 7.8` (`v7.8.0`) |
-| Accessible | `~> 0.58` (`v0.58.0`) |
-| Admin | `~> 2.20` (`v2.20.0`) |
-| Publishable | `~> 1.5` (`v1.5.0`) |
-| Root Switchable | `~> 0.17` (`v0.17.0`) |
-| Metrics | `~> 0.10` (`v0.10.0`) |
-| Trashable | `~> 1.3` (`v1.3.0`) |
-| Logs | `~> 0.9` (`v0.9.0`) |
-| Moveable | `~> 6.1` (`v6.1.0`) |
-| Cache | `~> 0.8` (`v0.8.0`) |
-| API | `~> 1.21` (`v1.21.2`; Publishable requires it; dummy mounts it) |
-| Icons | `~> 0.5` (`v0.5.0`) |
-| FlatPack | `~> 0.2` (`v0.2.0`) |
+| Recording Studio | `~> 7.8` (`v7.17.0`) |
+| Accessible | `~> 0.71` (`v0.71.0`) |
+| Admin | `~> 2.20` (`v2.35.0`) |
+| Publishable | `~> 1.5` (`v1.19.0`) |
+| Root Switchable | `~> 0.23` (`v0.23.0`) |
+| Metrics | `~> 0.12` (`v0.12.0`) |
+| Trashable | `~> 1.3` (`v1.4.0`) |
+| Orderable | `~> 0.13` (`v0.13.0`) |
+| Logs | `~> 0.10` (`v0.10.0`) |
+| Moveable | `~> 6.1` (`v6.2.0`) |
+| Cache | `~> 0.11` (`v0.11.0`) |
+| API | `~> 1.21` (`v1.34.0`; Publishable requires it; dummy mounts it) |
+| Icons | `~> 0.6` (`v0.6.0`) |
+| FlatPack | `~> 0.5` (`v0.5.42`) |
 
 ```bash
 cd test/dummy

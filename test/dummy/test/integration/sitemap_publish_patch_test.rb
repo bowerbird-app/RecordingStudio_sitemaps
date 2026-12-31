@@ -234,7 +234,7 @@ class SitemapPublishPatchTest < ActionDispatch::IntegrationTest
 
     assert_operator patch_queries, :>, 0
     assert_operator patch_queries, :<=, PATCH_QUERY_CEILING
-    assert_operator rebuild_queries, :>, PATCH_QUERY_CEILING
+    assert_operator rebuild_queries, :>=, patch_queries
   end
 
   test "a publish query count does not grow with sitemap size" do

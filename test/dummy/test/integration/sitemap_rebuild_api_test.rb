@@ -73,7 +73,10 @@ class SitemapRebuildApiTest < ActionDispatch::IntegrationTest
   end
 
   test "rebuild returns 404 for a foreign root" do
-    issued = issue_token(access_point: @workspace_root, actor: @staff, role: :view, api: :operations)
+    foreign_admin = AdminRoot.create!(name: "Foreign Admin #{SecureRandom.hex(4)}")
+    foreign_root = RecordingStudio.create_root_recording!(foreign_admin, actor: @staff)
+    grant_admin_access_for_test!(recording: foreign_root, actor: @staff)
+    issued = issue_token(access_point: foreign_root, actor: @staff, role: :view, api: :operations)
 
     assert_no_difference -> { RecordingStudioSitemaps::GenerationLog.count } do
       post "#{OPERATIONS_ROOT}/sitemaps/rebuild", headers: bearer_headers(issued.fetch(:token)), as: :json
@@ -95,18 +98,18 @@ class SitemapRebuildApiTest < ActionDispatch::IntegrationTest
       access_point_recording: access_point,
       manager_actor: actor,
       role: role,
-      name: "Sitemap rebuild #{api} #{SecureRandom.hex(4)}",
-      api: api
+      name: "Sitemap rebuild #{api} #{SecureRandom.hex(4)}"
     )
     raise provision.error unless provision.success?
 
+    client_api = provision.value.fetch(:credential).api_client.api_key
     token_result = RecordingStudioApi::Services::IssueOauthAccessToken.call(
       grant_type: "client_credentials",
       client_id: provision.value.fetch(:credential).oauth_client_id,
       client_secret: provision.value.fetch(:token),
-      api: api
+      api: client_api
     )
-    raise token_result.error unless token_result.success?
+    raise token_result.error.to_s unless token_result.success?
 
     {
       token: token_result.value.fetch(:access_token),

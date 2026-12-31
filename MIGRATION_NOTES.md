@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.16.0
+
+Install Sitemaps `0.16.0`. No Sitemaps migration. Gemspec runtime floors stay the same.
+
+### Host app
+
+1. Development and dummy pins move to the current Recording Studio kit tags listed in `UPGRADING.md`.
+2. Hosts that load Admin `2.34` or newer pin Orderable `v0.13.0`, add `AdminHomeWidget`, and run the Orderable and Trashable migrations.
+3. Hosts on API `1.26` or newer set `config.root_type` and drop `api_management_authorization_required`.
+
+### Verify
+
+- Dummy `/admin/sections/sitemaps` still lists Coverage, In the sitemap, Missing, Index size, and Last build.
+- Dummy public API config has `root_type` `Workspace`. Operations API config has `root_type` `AdminRoot`.
+
 ## 0.15.1
 
 Install Sitemaps `0.15.1`. No Sitemaps migration. No new gem.

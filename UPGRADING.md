@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.16.0
+
+Install Sitemaps `0.16.0`. No Sitemaps migration. Gemspec runtime floors are unchanged.
+
+Development and dummy Gemfiles pin Recording Studio `~> 7.8` (`v7.17.0`), Flatpack `~> 0.5` (`v0.5.42`), Accessible `~> 0.71` (`v0.71.0`), Admin `~> 2.20` (`v2.35.0`), API `~> 1.21` (`v1.34.0`), Icons `~> 0.6` (`v0.6.0`), Logs `~> 0.10` (`v0.10.0`), Metrics `~> 0.12` (`v0.12.0`), Moveable `~> 6.1` (`v6.2.0`), Publishable `~> 1.5` (`v1.19.0`), and Trashable `~> 1.3` (`v1.4.0`). Root and dummy also pin Orderable `~> 0.13` (`v0.13.0`) and Cache `~> 0.11` (`v0.11.0`). The dummy also pins Root Switchable `~> 0.23` (`v0.23.0`).
+
+Hosts that load Admin `2.34` or newer pin Orderable, add an `AdminHomeWidget` recordable, turn Ordering on for the admin root, and run the Orderable and Trashable migrations. Hosts on API `1.26` or newer set `config.root_type` (for example `"Workspace"`) and drop `api_management_authorization_required`. Hosts moving to FlatPack 0.5 rebuild Tailwind. Hosts MUST run the Recording Studio 7.11–7.14 recording migrations if they have not.
+
 ## 0.15.1
 
 Install Sitemaps `0.15.1`. No Sitemaps migration. No new gem. No new config.

@@ -18,10 +18,11 @@ class DefaultLayoutAssetsTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
+    assert_select "html[lang=en][dir=ltr][data-theme=rounded]", count: 1
     assert_select "body[data-recording-studio-default-layout='true']", count: 1
     assert_includes response.body, "Signed in successfully."
-    assert_select "[role='alert']", text: /Signed in successfully/
-    assert_includes response.body, "alert-success-background-color"
+    assert_select "[role='status']", text: /Signed in successfully/
+    assert_includes response.body, "toast-success-background-color"
     assert_select "nav.flat-pack-page-nav", count: 1
     assert_includes response.body, "flat_pack/application"
     assert_includes response.body, "flat_pack/variables"

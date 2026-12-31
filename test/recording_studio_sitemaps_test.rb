@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioSitemapsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.15.1", ::RecordingStudioSitemaps::VERSION
+    assert_equal "0.16.0", ::RecordingStudioSitemaps::VERSION
   end
 
   def test_engine_exists
@@ -46,34 +46,37 @@ class RecordingStudioSitemapsTest < Minitest::Test
     refute_includes gemfile, "widen_recording_studio_requirement"
     refute File.exist?(File.expand_path("support/widen_recording_studio_requirement.rb", __dir__))
     assert_github_pins gemfile, [
-      ["recording_studio", "~> 7.8", "bowerbird-app/RecordingStudio", "v7.8.0"],
-      ["recording_studio_accessible", "~> 0.58", "bowerbird-app/RecordingStudio_accessible", "v0.58.0"],
-      ["recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.20.0"],
-      ["recording_studio_publishable", "~> 1.5", "bowerbird-app/RecordingStudio_publishable", "v1.5.0"],
-      ["recording_studio_root_switchable", "~> 0.17", "bowerbird-app/RecordingStudio_root_switchable", "v0.17.0"],
-      ["recording_studio_metrics", "~> 0.10", "bowerbird-app/RecordingStudio_metrics", "v0.10.0"],
-      ["recording_studio_trashable", "~> 1.3", "bowerbird-app/RecordingStudio_trashable", "v1.3.0", false],
-      ["recording_studio_logs", "~> 0.9", "bowerbird-app/RecordingStudio_logs", "v0.9.0"],
-      ["recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.1.0", false],
-      ["recording_studio_cache", "~> 0.8", "bowerbird-app/RecordingStudio_cache", "v0.8.0"],
-      ["recording_studio_api", "~> 1.21", "bowerbird-app/RecordingStudio_api", "v1.21.2"],
-      ["flat_pack", "~> 0.2", "bowerbird-app/flatpack", "v0.2.0"]
+      ["recording_studio", "~> 7.8", "bowerbird-app/RecordingStudio", "v7.17.0"],
+      ["recording_studio_accessible", "~> 0.71", "bowerbird-app/RecordingStudio_accessible", "v0.71.0"],
+      ["recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.35.0"],
+      ["recording_studio_publishable", "~> 1.5", "bowerbird-app/RecordingStudio_publishable", "v1.19.0"],
+      ["recording_studio_root_switchable", "~> 0.23", "bowerbird-app/RecordingStudio_root_switchable", "v0.23.0"],
+      ["recording_studio_metrics", "~> 0.12", "bowerbird-app/RecordingStudio_metrics", "v0.12.0"],
+      ["recording_studio_trashable", "~> 1.3", "bowerbird-app/RecordingStudio_trashable", "v1.4.0", false],
+      ["recording_studio_orderable", "~> 0.13", "bowerbird-app/RecordingStudio_orderable", "v0.13.0"],
+      ["recording_studio_logs", "~> 0.10", "bowerbird-app/RecordingStudio_logs", "v0.10.0"],
+      ["recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.2.0", false],
+      ["recording_studio_cache", "~> 0.11", "bowerbird-app/RecordingStudio_cache", "v0.11.0"],
+      ["recording_studio_api", "~> 1.21", "bowerbird-app/RecordingStudio_api", "v1.34.0"],
+      ["flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.42"]
     ]
     refute_includes gemfile, 'tag: "v4.7.0"'
     refute_includes gemfile, 'tag: "v2.4.0"'
     refute_includes gemfile, 'tag: "v0.1.329"'
     root_gemfile = File.read(File.expand_path("../Gemfile", __dir__))
     assert_github_pins root_gemfile, [
-      ["recording_studio", "~> 7.8", "bowerbird-app/RecordingStudio", "v7.8.0"],
-      ["recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.20.0"],
-      ["flat_pack", "~> 0.2", "bowerbird-app/flatpack", "v0.2.0"],
-      ["recording_studio_accessible", "~> 0.58", "bowerbird-app/RecordingStudio_accessible", "v0.58.0"],
-      ["recording_studio_metrics", "~> 0.10", "bowerbird-app/RecordingStudio_metrics", "v0.10.0"],
-      ["recording_studio_logs", "~> 0.9", "bowerbird-app/RecordingStudio_logs", "v0.9.0"],
-      ["recording_studio_trashable", "~> 1.3", "bowerbird-app/RecordingStudio_trashable", "v1.3.0", false],
-      ["recording_studio_publishable", "~> 1.5", "bowerbird-app/RecordingStudio_publishable", "v1.5.0"],
-      ["recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.1.0", false],
-      ["recording_studio_api", "~> 1.21", "bowerbird-app/RecordingStudio_api", "v1.21.2", false]
+      ["recording_studio", "~> 7.8", "bowerbird-app/RecordingStudio", "v7.17.0"],
+      ["recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.35.0"],
+      ["flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.42"],
+      ["recording_studio_accessible", "~> 0.71", "bowerbird-app/RecordingStudio_accessible", "v0.71.0"],
+      ["recording_studio_metrics", "~> 0.12", "bowerbird-app/RecordingStudio_metrics", "v0.12.0"],
+      ["recording_studio_logs", "~> 0.10", "bowerbird-app/RecordingStudio_logs", "v0.10.0"],
+      ["recording_studio_trashable", "~> 1.3", "bowerbird-app/RecordingStudio_trashable", "v1.4.0", false],
+      ["recording_studio_publishable", "~> 1.5", "bowerbird-app/RecordingStudio_publishable", "v1.19.0"],
+      ["recording_studio_orderable", "~> 0.13", "bowerbird-app/RecordingStudio_orderable", "v0.13.0"],
+      ["recording_studio_cache", "~> 0.11", "bowerbird-app/RecordingStudio_cache", "v0.11.0"],
+      ["recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.2.0", false],
+      ["recording_studio_api", "~> 1.21", "bowerbird-app/RecordingStudio_api", "v1.34.0", false]
     ]
     refute_includes root_gemfile, 'tag: "v2.9.0"'
     refute_includes root_gemfile, 'tag: "v4.7.0"'
@@ -274,20 +277,20 @@ class RecordingStudioSitemapsTest < Minitest::Test
 
     assert_includes readme, "Recording Studio Sitemaps"
     assert_github_pins readme, [
-      ["recording_studio", "~> 7.8", "bowerbird-app/RecordingStudio", "v7.8.0"],
-      ["recording_studio_accessible", "~> 0.58", "bowerbird-app/RecordingStudio_accessible", "v0.58.0"],
-      ["flat_pack", "~> 0.2", "bowerbird-app/flatpack", "v0.2.0"],
-      ["recording_studio_publishable", "~> 1.5", "bowerbird-app/RecordingStudio_publishable", "v1.5.0"],
-      ["recording_studio_api", "~> 1.21", "bowerbird-app/RecordingStudio_api", "v1.21.2", false],
-      ["recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.1.0", false],
-      ["recording_studio_logs", "~> 0.9", "bowerbird-app/RecordingStudio_logs", "v0.9.0"],
-      ["recording_studio_metrics", "~> 0.10", "bowerbird-app/RecordingStudio_metrics", "v0.10.0"],
-      ["recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.20.0"]
+      ["recording_studio", "~> 7.8", "bowerbird-app/RecordingStudio", "v7.17.0"],
+      ["recording_studio_accessible", "~> 0.71", "bowerbird-app/RecordingStudio_accessible", "v0.71.0"],
+      ["flat_pack", "~> 0.5", "bowerbird-app/flatpack", "v0.5.42"],
+      ["recording_studio_publishable", "~> 1.5", "bowerbird-app/RecordingStudio_publishable", "v1.19.0"],
+      ["recording_studio_api", "~> 1.21", "bowerbird-app/RecordingStudio_api", "v1.34.0", false],
+      ["recording_studio_moveable", "~> 6.1", "bowerbird-app/RecordingStudio_moveable", "v6.2.0", false],
+      ["recording_studio_logs", "~> 0.10", "bowerbird-app/RecordingStudio_logs", "v0.10.0"],
+      ["recording_studio_metrics", "~> 0.12", "bowerbird-app/RecordingStudio_metrics", "v0.12.0"],
+      ["recording_studio_admin", "~> 2.20", "bowerbird-app/RecordingStudio_admin", "v2.35.0"]
     ]
     refute_includes readme, "v0.1.329"
     assert_includes readme, "/sitemap.xml"
     refute_includes readme, "v0.18.0"
-    refute_includes readme, "v0.23.0"
+    refute_includes readme, "API stays `v0.23.0`"
     refute_includes readme, "v4.1.1"
     refute_includes readme, "v4.7.0"
     refute_includes readme, "v2.4.0"
