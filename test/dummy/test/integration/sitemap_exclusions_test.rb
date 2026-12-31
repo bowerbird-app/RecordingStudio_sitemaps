@@ -17,11 +17,13 @@ class SitemapExclusionsTest < ActiveSupport::TestCase
   end
 
   test "published noindex pages stay out of the sitemap" do
+    publish_page!("Visible notes", slug: "visible-notes", meta_robots: "index,follow")
     publish_page!("Hidden notes", slug: "hidden-notes", meta_robots: "noindex,follow")
 
     log = RecordingStudioSitemaps.rebuild!(source: :test)
 
     assert_predicate log, :success?
+    assert_includes log.xml, "visible-notes"
     refute_includes log.xml, "hidden-notes"
     refute_includes RecordingStudioSitemaps::Exclusions.items.map(&:title), "Hidden notes"
   end
