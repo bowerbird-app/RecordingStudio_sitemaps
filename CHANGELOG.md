@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-31
+
+### Changed
+- Development and dummy Gemfiles pin Recording Studio `~> 7.8` (`v7.17.0`), Flatpack `~> 0.5` (`v0.5.42`), Accessible `~> 0.71` (`v0.71.0`), Admin `~> 2.20` (`v2.35.0`), API `~> 1.21` (`v1.34.0`), Icons `~> 0.6` (`v0.6.0`), Logs `~> 0.10` (`v0.10.0`), Metrics `~> 0.12` (`v0.12.0`), Moveable `~> 6.1` (`v6.2.0`), Publishable `~> 1.5` (`v1.19.0`), and Trashable `~> 1.3` (`v1.4.0`). Root and dummy also pin Orderable `~> 0.13` (`v0.13.0`) and Cache `~> 0.11` (`v0.11.0`). The dummy also pins Root Switchable `~> 0.23` (`v0.23.0`). Gemspec runtime floors are unchanged, so this gem's runtime dependencies do not change. These pins are development and test dependencies.
+- Dummy API config sets `root_type` to `Workspace` (operations API `AdminRoot`) and drops `api_management_authorization_required`. Dummy Admin drops `root_section` and adds `AdminHomeWidget` with Orderable on the admin root.
+- Security: lockfile-only dependency updates (root: `debug` 1.11.0 → 1.13.3, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.1.4 → 8.2.1, `rdoc` 6.16.1 → 8.2.0, `simplecov` 0.22.0 → 1.3.3; dummy: `bootsnap` 1.19.0 → 1.27.1, `debug` 1.11.0 → 1.13.3, `kamal` 2.9.0 → 2.13.0, `net-ssh` 7.3.10 → 7.3.11, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.1.4 → 8.2.1, `rdoc` 8.0.0 → 8.2.0).
+
+### Upgrade notes
+- Bump to `0.16.0`. No Sitemaps migration. Gemspec runtime floors stay the same. Hosts that load Admin `2.34` or newer pin Orderable `v0.13.0`, add `AdminHomeWidget`, and run the Orderable and Trashable migrations. Hosts on API `1.26` or newer set `config.root_type` and drop `api_management_authorization_required`. See `UPGRADING.md`.
+
 ## [0.15.1] - 2026-12-21
 
 ### Changed
@@ -336,7 +346,8 @@ First product release of Recording Studio Sitemaps. A public `/sitemap.xml` of P
 - Include `RecordingStudio::UsesDefaultLayout` (or set `layout "recording_studio/default_layout"`) for authenticated screens
 - Do not expect `/sitemap.xml`, Admin, generation logs, or Publishable wiring from this version
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.15.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/bowerbird-app/RecordingStudio_sitemaps/compare/v0.13.2...v0.14.0

@@ -75,6 +75,7 @@ class SitemapXmlTest < ActionDispatch::IntegrationTest
     get "/sitemap.xml"
 
     assert_response :success
+    assert_includes response.body, "getting-started"
     refute_includes response.body, "draft-notes"
   ensure
     Current.actor = nil

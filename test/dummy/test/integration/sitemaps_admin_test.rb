@@ -22,7 +22,7 @@ class SitemapsAdminTest < ActionDispatch::IntegrationTest
     get "/admin/sections/sitemaps"
 
     assert_response :success
-    assert_select "html[data-theme=rounded]", count: 1
+    assert_select "html[lang=en][dir=ltr][data-theme=rounded]", count: 1
     assert_select "body[data-recording-studio-default-layout=true]", count: 1
     assert_includes response.body, "flat_pack/application"
     assert_includes response.body, "lg:grid-cols-4"
@@ -50,7 +50,7 @@ class SitemapsAdminTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "ago"
     refute_includes response.body, "Result"
     refute_includes response.body, ">Age<"
-    assert_select "a[href='/admin/screens/build_history']", text: "More", count: 2
+    assert_select "a[href='/admin/screens/build_history'][aria-label='Open Build history']", count: 2
     assert_includes response.body, "Open Build history"
     assert_includes response.body, "Sitemaps Admin"
     refute_includes response.body, "+ Access"
@@ -84,7 +84,7 @@ class SitemapsAdminTest < ActionDispatch::IntegrationTest
     get "/admin/screens/build_history"
 
     assert_response :success
-    assert_select "html[data-theme=rounded]", count: 1
+    assert_select "html[lang=en][dir=ltr][data-theme=rounded]", count: 1
     assert_select "body[data-recording-studio-default-layout=true]", count: 1
     assert_includes response.body, "Build history"
     assert_includes response.body, "Every rebuild, and whether the list grew or shrank."
@@ -167,7 +167,7 @@ class SitemapsAdminTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Last build"
     assert_includes response.body, "ago"
     refute_includes response.body, "Failed"
-    assert_select "a[href='/admin/screens/build_history']", text: "More", count: 2
+    assert_select "a[href='/admin/screens/build_history'][aria-label='Open Build history']", count: 2
     assert_includes response.body, "Open Build history"
     refute_includes response.body, "Disk was full"
   end

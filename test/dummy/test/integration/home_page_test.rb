@@ -29,6 +29,7 @@ class HomePageTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
+    assert_select "html[lang=en][dir=ltr][data-theme=rounded]", count: 1
     assert_select "body[data-recording-studio-default-layout='true']", count: 1
     assert_select "nav.flat-pack-page-nav", count: 1
     assert_select "nav.flat-pack-page-nav a[aria-label='Go back'][href='/']", count: 1

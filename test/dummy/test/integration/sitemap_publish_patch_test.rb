@@ -223,7 +223,10 @@ class SitemapPublishPatchTest < ActionDispatch::IntegrationTest
   end
 
   test "Patch.call query count stays under a ceiling that a full rebuild of a large site exceeds" do
-    publish_many(16)
+    # Publishable now walks Page.indexable in batches of 500, so 16 pages is one
+    # rebuild batch and no longer exceeds PATCH_QUERY_CEILING. Use a site larger
+    # than one batch so rebuild has to walk a second batch.
+    publish_many(RecordingStudioSitemaps::Sources::Publishable::BATCH_SIZE + 1)
     RecordingStudioSitemaps.rebuild!(source: :test)
     extra = publish_page!("Ceiling extra", slug: "ceiling-extra-#{SecureRandom.hex(3)}")
     event = extra[:recording].reload.publishable_child_recording.events.timeline.first
@@ -234,7 +237,8 @@ class SitemapPublishPatchTest < ActionDispatch::IntegrationTest
 
     assert_operator patch_queries, :>, 0
     assert_operator patch_queries, :<=, PATCH_QUERY_CEILING
-    assert_operator rebuild_queries, :>, PATCH_QUERY_CEILING
+    assert_operator rebuild_queries, :>, patch_queries
+    assert_operator rebuild_queries - patch_queries, :>=, 5
   end
 
   test "a publish query count does not grow with sitemap size" do
